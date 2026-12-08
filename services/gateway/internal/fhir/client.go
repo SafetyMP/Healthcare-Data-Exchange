@@ -109,17 +109,10 @@ func (c *Client) loadSample(id, cell string) (map[string]any, error) {
 }
 
 func FilterFields(patient map[string]any, fields []string) map[string]any {
-	if len(fields) == 0 {
-		return patient
-	}
-	allowed := make(map[string]struct{}, len(fields))
-	for _, f := range fields {
-		allowed[f] = struct{}{}
-	}
 	out := make(map[string]any)
-	for k, v := range patient {
-		if _, ok := allowed[k]; ok {
-			out[k] = v
+	for _, field := range fields {
+		if value, present := patient[field]; present {
+			out[field] = value
 		}
 	}
 	return out

@@ -31,7 +31,8 @@ echo "== verify: go (gateway) =="
     exit 1
   fi
   go vet ./...
-  go test ./...
+  # The gateway conformance test also reads the external Lean model.
+  go test -count=1 ./...
 )
 
 echo "== verify: python (ai-governance) =="
