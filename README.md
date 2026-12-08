@@ -45,6 +45,13 @@ The audience comes from two operating perspectives. Maryland’s CRISP exchange 
 
 Lean defines the requested fields and identifier plan consumed by the desk. It proves that every field in a projected packet belongs to the supplied allowance and that the proposed list is either released intact or held in full. Both the preset desk and the editable staging preview call the same TypeScript projection. With Elan and Node 22 installed, run `cd web && node --experimental-strip-types formal/check-packets.mjs`. The Pages gate compares the committed plan data with Lean’s output and checks the browser function on every pair of field subsets in the current plans (1,024 cases). To regenerate the plan data, run `lean --run formal/Packet.lean > src/lib/packet-plans.json` from `web/`. These checks cover local field staging given an allowance. Live OPA authorization, the origin of the allowance and actual delivery require their own evidence. [Lean projection](web/formal/Packet.lean) · [Browser projection](web/src/lib/packet-projection.ts)
 
+### Verify which patient fields leave the reference gateway
+
+The Go patient-read handler accepts a policy allowance with an explicit field manifest. A denied decision returns 403. An allowed decision that lacks a manifest or names zero fields returns a policy error before the gateway fetches the resource. For an accepted manifest, the patient object includes exactly the named top-level fields present in the source, with their original values.
+
+Lean proves the projection membership rule for arbitrary lists and proves that denial and an empty manifest stop release. With Elan installed, `./scripts/verify.sh` compares the real Go policy decoder and HTTP handler against 68 model-generated cases using synthetic policy and FHIR peers. The check covers the patient object inside the gateway response. A permitted structured field carries its entire value. Provenance of the policy decision, current OPAL consent, nested-field rules and transport outside the handler require separate evidence. [Lean disclosure contract](services/gateway/formal/Disclosure.lean) · [Gateway conformance test](services/gateway/internal/handlers/disclosure_test.go)
+
+
 ## Two execution modes
 
 | | Browser demo on GitHub Pages | Local reference backend |

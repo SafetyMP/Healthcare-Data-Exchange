@@ -137,7 +137,7 @@ func (s *Server) GetPatient(w http.ResponseWriter, r *http.Request) {
 		CrossBloc:             crossBloc,
 		CrossBlocPermitted:    crossPermitted,
 	})
-	if err != nil {
+	if err != nil || (decision.Allow && len(decision.MinNecessaryFields) == 0) {
 		http.Error(w, "policy error", http.StatusBadGateway)
 		return
 	}
