@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -18,9 +19,11 @@ import (
 func TestGatewayDisclosureContract(t *testing.T) {
 	cmd := exec.Command("lean", "-DwarningAsError=true", "--run", "services/gateway/formal/Disclosure.lean")
 	cmd.Dir = findRoot(t)
-	data, err := cmd.CombinedOutput()
+	var diagnostics bytes.Buffer
+	cmd.Stderr = &diagnostics
+	data, err := cmd.Output()
 	if err != nil {
-		t.Fatalf("Lean disclosure contract: %v\n%s", err, data)
+		t.Fatalf("Lean disclosure contract: %v\n%s", err, diagnostics.String())
 	}
 	var cases []struct {
 		Allow    bool
