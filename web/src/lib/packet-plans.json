@@ -1,0 +1,5 @@
+{"requested":
+ {"treatment": ["id", "resourceType", "name", "birthDate", "gender"],
+  "research": ["id", "resourceType", "birthDate"],
+  "derivative": ["id", "resourceType", "name"]},
+ "identifiers": ["id", "resourceType"]}

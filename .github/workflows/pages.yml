@@ -3,9 +3,9 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ['web/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'lean-toolchain', '.github/workflows/pages.yml']
   pull_request:
-    paths: ['web/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'lean-toolchain', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -31,11 +31,15 @@ jobs:
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Lean toolchain manager
+        run: sudo apt-get update -qq && sudo apt-get install -y elan
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: web/package-lock.json
+      - name: Check Lean rules used by the browser
+        run: node --experimental-strip-types formal/check-packets.mjs
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify:demo

@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import type { CredentialProfile } from "@/lib/api";
+import { projectFields } from "@/lib/packet-projection";
+import packetPlans from "@/lib/packet-plans.json";
 import { previewPatient, type DemoPurpose } from "@/lib/demo";
 import styles from "./pilot-case.module.css";
 import guide from "./case-evidence.module.css";
@@ -41,12 +43,7 @@ const stageNames = { consent: "Consent and requester", fields: "Field manifest",
 export type CaseStage = typeof stages[number];
 type Trial = "selected" | "opposite";
 export type PacketPlan = "requested" | "identifiers" | "hold";
-export const requestedFields: Record<DemoPurpose, string[]> = {
-  research: ["id", "resourceType", "birthDate"],
-  treatment: ["id", "resourceType", "name", "birthDate", "gender"],
-  derivative: ["id", "resourceType", "name"],
-};
-const identifiers = ["id", "resourceType"];
+export const requestedFields: Record<DemoPurpose, string[]> = packetPlans.requested;
 const planLabels: Record<PacketPlan, string> = {
   requested: "Prepare the requested fields",
   identifiers: "Prepare the record identifiers",
@@ -54,11 +51,10 @@ const planLabels: Record<PacketPlan, string> = {
 };
 export function packetFields(purpose: DemoPurpose, plan: PacketPlan): string[] {
   if (plan === "hold") return [];
-  return plan === "identifiers" ? identifiers : requestedFields[purpose];
+  return plan === "identifiers" ? packetPlans.identifiers : requestedFields[purpose];
 }
 export function projectPacket(purpose: DemoPurpose, plan: PacketPlan, allowed: string[]): string[] {
-  const fields = packetFields(purpose, plan);
-  return fields.every(field => allowed.includes(field)) ? fields : [];
+  return projectFields(packetFields(purpose, plan), allowed);
 }
 export function caseLink(purpose: DemoPurpose, granted: boolean, stage: CaseStage, trial: Trial, mirror = false, plan?: PacketPlan) {
   return ["#technical", purpose, granted ? "granted" : "withheld", stage, trial, ...(plan ? ["plan-" + plan] : []), ...(mirror ? ["mirror"] : [])].join("/");
@@ -101,7 +97,8 @@ function FieldManifest({ receipt, purpose, plan }: { receipt: Receipt; purpose: 
   const [selected, setSelected] = useState(permittedByPlan);
   const [packet, setPacket] = useState<Record<string, unknown> | null>(null);
   const outside = selected.filter(field => !receipt.fields.includes(field));
-  const blocked = plan === "hold" || receipt.status !== 200 || !selected.length || outside.length > 0;
+  const staged = projectFields(selected, receipt.fields);
+  const blocked = plan === "hold" || receipt.status !== 200 || !staged.length;
   let status = "Stage the checked fields to inspect the local packet, or clear a field to try a smaller packet.";
   if (plan === "hold") status = "The steward held this packet. Return to the case to try a different decision.";
   else if (receipt.status !== 200) status = "Policy denied this trial. No fields can be staged.";
@@ -113,7 +110,7 @@ function FieldManifest({ receipt, purpose, plan }: { receipt: Receipt; purpose: 
       setSelected(selected.includes(field) ? selected.filter(key => key !== field) : requested.filter(key => key === field || selected.includes(key))); setPacket(null);
     }} />{field}</span><span>{plan === "hold" ? "Held" : !receipt.fields.includes(field) ? "Withhold" : permittedByPlan.includes(field) ? "Authorized" : "Outside plan"}</span></label>)}
     <button className={styles.primary} type="button" disabled={blocked || !!packet}
-      onClick={() => setPacket(Object.fromEntries(selected.map(field => [field, receipt.resource[field]])))}>Stage field preview</button></div>
+      onClick={() => setPacket(Object.fromEntries(staged.map(field => [field, receipt.resource[field]])))}>Stage field preview</button></div>
     <div><h3>Staged preview</h3><div role="status">{packet ? <><pre aria-label="Staged JSON">{JSON.stringify(packet, null, 2)}</pre><p>Local synthetic packet. No transfer occurred.</p></> : <p>{status}</p>}</div></div></div>;
 }
 
