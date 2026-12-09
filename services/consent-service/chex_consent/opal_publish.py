@@ -65,7 +65,9 @@ def publish_data_update(reason: str) -> bool:
         return False
 
     server = os.getenv("OPAL_SERVER_URL", "http://opal-server:7002")
-    data_url = os.getenv("CHEX_CONSENT_DATA_URL", "http://consent-service:8084/policy-data")
+    data_url = os.getenv(
+        "CHEX_CONSENT_DATA_URL", "http://consent-service:8084/policy-data?include_revisions=true"
+    )
     dst_path = os.getenv("CHEX_CONSENT_DST_PATH", "/consent")
     topics = os.getenv("CHEX_CONSENT_TOPICS", "policy_data").split(",")
     update = {

@@ -177,17 +177,12 @@ code=$(read_code patient-eu-002 research "$EU_HOME_AUTH")
 [[ "$code" == "200" ]]
 echo "  200 (consent active)"
 
-log "7a. REVOKE consent via gateway -> OPAL sync -> research denied (expect 403, no restart)"
-curl -fsS -X POST -H "Authorization: ${ADMIN_AUTH}" \
-  "$GW/v1/admin/consent?subject=patient-eu-002&action=revoke&purpose=research" | tee /tmp/chex-consent.json
-wait_for_code patient-eu-002 research "$EU_HOME_AUTH" 403
-echo "  403 consent_required after live revocation"
-
-log "7b. GRANT consent again -> research allowed (expect 200, no restart)"
-curl -fsS -X POST -H "Authorization: ${ADMIN_AUTH}" \
-  "$GW/v1/admin/consent?subject=patient-eu-002&action=grant&purpose=research" >/dev/null
-wait_for_code patient-eu-002 research "$EU_HOME_AUTH" 200
-echo "  200 after live re-grant"
+log "7a–b. Observe withdrawal and re-grant at this receiver"
+for action in revoke grant; do
+  curl -fsS -X POST -H "Authorization: ${ADMIN_AUTH}" \
+    "$GW/v1/admin/consent?subject=patient-eu-002&action=${action}&purpose=research" |
+    CHEX_RECEIVER_PROBE_AUTH="$EU_HOME_AUTH" python3 "$ROOT/scripts/observe_receiver.py" "$action"
+done
 
 log "8. AI triage with human oversight"
 triage=$(curl -fsS -X POST "$GW/v1/ai/triage" \

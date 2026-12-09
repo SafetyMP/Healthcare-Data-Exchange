@@ -33,3 +33,12 @@ export CHEX_PORTFOLIO_MIRROR_PATH="../healthcare-policy"
 ```
 
 Policy rules in Git and consent data follow separate OPAL update paths. A content hash establishes a publication comparison. OPA status can report a specific instance’s activated bundle revision. Verifying a withdrawal also requires a matching patient, requester and purpose at each receiving endpoint, along with comparable event and observation times to measure delay. The project’s separate Compose probe polls one gateway through a research withdrawal and grant. [Policy distribution design](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/docs/adr/0007-opal-policy-mirror.md) · [Consent design](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/docs/adr/0008-opal-consent-sync.md) · [Gateway probe](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/scripts/demo.sh) · [OPA status evidence](https://www.openpolicyagent.org/docs/management-status)
+
+
+### Observe a consent mutation at one running receiver
+
+In the synthetic Compose deployment, each accepted grant or withdrawal receives a new revision ID, including repeated writes of the same value. OPAL fetches flags and revision IDs in one snapshot at `/policy-data?include_revisions=true`. The existing `/policy-data` endpoint continues to return the flags alone. The consent service holds both in memory.
+
+The normal `./scripts/demo.sh` withdrawal and re-grant steps fetch the active module and subject record from the Compose OPA instance and make a research read through its gateway. The [receiver probe](../scripts/observe_receiver.py) applies the [Lean evidence rule](../scripts/formal/Receiver.lean). It requires exact branch module bytes, the requested mutation's revision and value, and either a matching patient read or a policy denial specifically for missing consent. Each successful observation prints the receiver, observation time, module digest, mutation ID and read result.
+
+These are successive samples at one configured receiver. They establish the observed state and gateway outcome for the synthetic request. A deployment-wide rollout, OPAL transport provenance, the precise instant of activation and the snapshot used internally by the gateway for that evaluation require additional evidence. The demo bootstraps the working branch's rule, which may differ from the published mirror.

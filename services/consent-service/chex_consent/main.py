@@ -14,6 +14,8 @@ import hmac
 import logging
 import os
 from datetime import UTC, datetime
+from threading import Lock
+from uuid import uuid4
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -61,6 +63,8 @@ _SEED: dict[str, dict[str, bool]] = {
 }
 
 _consent: dict[str, dict[str, bool]] = {s: dict(flags) for s, flags in _SEED.items()}
+_revisions: dict[str, dict[str, str]] = {}
+_state_lock = Lock()
 
 
 @app.get("/health")
@@ -69,17 +73,25 @@ def health() -> dict[str, str]:
 
 
 @app.get("/policy-data")
-def policy_data() -> dict[str, dict[str, bool]]:
-    """OPAL data source: complete, current consent picture keyed by subject."""
-    return _consent
+def policy_data(include_revisions: bool = False) -> dict[str, dict[str, bool | dict[str, str]]]:
+    """Legacy callers get flags. OPAL requests flags and per-purpose mutation IDs together."""
+    with _state_lock:
+        snapshot: dict[str, dict[str, bool | dict[str, str]]] = {
+            subject: dict(flags) for subject, flags in _consent.items()
+        }
+        if include_revisions:
+            for subject, revisions in _revisions.items():
+                snapshot[subject]["_revisions"] = dict(revisions)
+        return snapshot
 
 
 @app.get("/v1/consent/{subject}")
 def get_consent(subject: str) -> dict[str, object]:
-    flags = _consent.get(subject)
-    if flags is None:
-        raise HTTPException(status_code=404, detail="no consent record")
-    return {"subject": subject, "consent": flags}
+    with _state_lock:
+        flags = _consent.get(subject)
+        if flags is None:
+            raise HTTPException(status_code=404, detail="no consent record")
+        return {"subject": subject, "consent": dict(flags)}
 
 
 @app.post("/v1/consent/{subject}/{action}")
@@ -94,15 +106,21 @@ def set_consent(
     if purpose not in CONSENT_PURPOSES:
         raise HTTPException(status_code=400, detail=f"purpose must be one of {CONSENT_PURPOSES}")
 
-    flags = _consent.setdefault(subject, {})
-    flags[purpose] = action == "grant"
+    revision = str(uuid4())
+    with _state_lock:
+        flags = _consent.setdefault(subject, {})
+        flags[purpose] = action == "grant"
+        _revisions.setdefault(subject, {})[purpose] = revision
+        receipt_flags = dict(flags)
+        recorded_at = datetime.now(UTC).isoformat()
     published = publish_data_update(reason=f"consent.{action}:{subject}:{purpose}")
 
     return {
         "subject": subject,
         "purpose": purpose,
         "action": action,
-        "consent": flags,
+        "consent": receipt_flags,
+        "revision": revision,
         "opal_published": published,
-        "at": datetime.now(UTC).isoformat(),
+        "at": recorded_at,
     }
