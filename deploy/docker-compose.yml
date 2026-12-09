@@ -89,7 +89,7 @@ services:
       - opal/dev-secrets.env
     environment:
       OPAL_SERVER_URL: http://opal-server:7002
-      CHEX_CONSENT_DATA_URL: http://consent-service:8084/policy-data
+      CHEX_CONSENT_DATA_URL: http://consent-service:8084/policy-data?include_revisions=true
       CHEX_CONSENT_DST_PATH: /consent
       CHEX_OPAL_PUBLISH: "1"
       CHEX_OPAL_SECURE: "1"
@@ -128,7 +128,7 @@ services:
       UVICORN_NUM_WORKERS: "4"
       OPAL_POLICY_REPO_URL: https://github.com/SafetyMP/healthcare-policy
       OPAL_POLICY_REPO_MAIN_BRANCH: main
-      OPAL_DATA_CONFIG_SOURCES: '{"config":{"entries":[{"url":"http://consent-service:8084/policy-data","topics":["policy_data"],"dst_path":"/consent"}]}}'
+      OPAL_DATA_CONFIG_SOURCES: '{"config":{"entries":[{"url":"http://consent-service:8084/policy-data?include_revisions=true","topics":["policy_data"],"dst_path":"/consent"}]}}'
       OPAL_LOG_FORMAT_INCLUDE_PID: "true"
       LOG_DIAGNOSE: "false"
     ports:

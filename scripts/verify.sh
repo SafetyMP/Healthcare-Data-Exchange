@@ -22,6 +22,8 @@ echo "== verify: opal policy =="
 ./scripts/ensure-opa.sh
 "$ROOT/.tools/bin/opa" test policy/
 ./scripts/check-opa-consent.sh
+lean -DwarningAsError=true --run scripts/formal/Receiver.lean | diff -u scripts/receiver_rules.py -
+python3 scripts/test_receiver_observation.py
 
 echo "== verify: go (gateway) =="
 (

@@ -91,3 +91,25 @@ def test_unsupported_purpose_rejected() -> None:
 def test_missing_consent_record_is_404() -> None:
     resp = client.get("/v1/consent/patient-nope")
     assert resp.status_code == 404
+
+
+def test_repeated_mutations_publish_distinct_purpose_revisions() -> None:
+    url = "/v1/consent/receiver-fixture/grant"
+    first = client.post(url, params={"purpose": "research"}, headers=ADMIN_HEADERS).json()
+    second = client.post(url, params={"purpose": "research"}, headers=ADMIN_HEADERS).json()
+    treatment = client.post(url, params={"purpose": "treatment"}, headers=ADMIN_HEADERS).json()
+    assert first["revision"] != second["revision"]
+    snapshot = client.get("/policy-data?include_revisions=true").json()["receiver-fixture"]
+    assert snapshot == {
+        "research": True,
+        "treatment": True,
+        "_revisions": {
+            "research": second["revision"],
+            "treatment": treatment["revision"],
+        },
+    }
+    assert second["consent"] == {"research": True}
+    assert client.get("/policy-data").json()["receiver-fixture"] == {
+        "research": True,
+        "treatment": True,
+    }

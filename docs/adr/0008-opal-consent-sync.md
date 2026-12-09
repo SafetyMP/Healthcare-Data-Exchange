@@ -50,7 +50,7 @@ Split authorization into **policy** (slow-changing, in git — see ADR 0007) and
 1. `POST /v1/admin/consent?subject=…&action=revoke` (gateway → consent-service).
 2. consent-service updates state and calls `opal-server /data/config` to publish
    a data update on the `policy_data` topic.
-3. opal-client re-fetches `/policy-data` and updates OPA's `data.consent`.
+3. opal-client re-fetches `/policy-data?include_revisions=true` and updates OPA's `data.consent`.
 4. The next PDP evaluation denies research access — **no policy redeploy, no
    gateway restart**. Proven in `demo.sh` steps 7a/7b.
 
