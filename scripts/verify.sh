@@ -21,6 +21,7 @@ echo "== verify: opal hardening =="
 echo "== verify: opal policy =="
 ./scripts/ensure-opa.sh
 "$ROOT/.tools/bin/opa" test policy/
+./scripts/check-opa-consent.sh
 
 echo "== verify: go (gateway) =="
 (
