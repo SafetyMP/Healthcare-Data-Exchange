@@ -50,10 +50,22 @@ func (c *Client) GetPatientForCell(ctx context.Context, id, cell, fhirBase strin
 	if base == "" {
 		base = c.baseURL
 	}
+	var patient map[string]any
+	var err error
 	if base != "" {
-		return c.fetchRemoteAt(ctx, base, id)
+		patient, err = c.fetchRemoteAt(ctx, base, id)
+	} else {
+		patient, err = c.loadSample(id, cell)
 	}
-	return c.loadSample(id, cell)
+	if err != nil {
+		return nil, err
+	}
+	resourceType, _ := patient["resourceType"].(string)
+	resourceID, _ := patient["id"].(string)
+	if !matchesPatient(id, resourceType, resourceID) {
+		return nil, fmt.Errorf("FHIR response does not identify the requested Patient")
+	}
+	return patient, nil
 }
 
 func (c *Client) fetchRemote(ctx context.Context, id string) (map[string]any, error) {

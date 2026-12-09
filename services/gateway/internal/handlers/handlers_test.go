@@ -401,6 +401,29 @@ func TestFailedHAPIReadDoesNotReturnSample(t *testing.T) {
 	}
 }
 
+func TestGatewayRequiresTheAuthorizedPatient(t *testing.T) {
+	for _, body := range []string{
+		`{"resourceType":"Patient","id":"another-patient","name":"sample"}`,
+		`{"resourceType":"Observation","id":"patient-eu-001"}`,
+		`{"resourceType":"Patient"}`,
+		`{"resourceType":"Patient","id":1}`,
+	} {
+		srv := newTestServer(t)
+		cell := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			_, _ = w.Write([]byte(body))
+		}))
+		pointFHIR(t, srv, cell.URL)
+		req := httptest.NewRequest(http.MethodGet, "/v1/patients/patient-eu-001?purpose=treatment", nil)
+		req.Header.Set("Authorization", euVisitingAuth())
+		rec := httptest.NewRecorder()
+		srv.GetPatient(rec, req)
+		cell.Close()
+		if rec.Code != http.StatusBadGateway || rec.Body.String() != "fhir error\n" {
+			t.Fatalf("unexpected identity mismatch response: %d %q", rec.Code, rec.Body.String())
+		}
+	}
+}
+
 func TestUnreachableHAPIReturns502(t *testing.T) {
 	srv := newTestServer(t)
 	pointFHIR(t, srv, "http://127.0.0.1:1")
