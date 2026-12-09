@@ -1,9 +1,31 @@
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from threading import Thread
 
-from observe_receiver import PURPOSE, REQUESTER, SUBJECT, check
+from observe_receiver import PURPOSE, REQUESTER, SUBJECT, check, get_json
 
 
 class ReceiverTest(unittest.TestCase):
+    def test_observation_uses_direct_response(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(302 if self.path == "/original" else 200)
+                self.send_header("Location", "/replacement")
+                self.end_headers()
+                self.wfile.write(b"{}")
+
+            def log_message(self, *args):
+                pass
+
+        with HTTPServer(("127.0.0.1", 0), Handler) as server:
+            worker = Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                self.assertEqual(get_json(server.server_port, "/original"), (302, {}))
+            finally:
+                server.shutdown()
+                worker.join()
+
     def test_grant_and_revoke(self):
         for action in ["grant", "revoke"]:
             with self.subTest(action=action):

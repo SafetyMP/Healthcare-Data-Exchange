@@ -5,9 +5,9 @@ import json
 import os
 import sys
 import time
-import urllib.error
-import urllib.request
+from contextlib import closing
 from datetime import datetime, timezone
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 
 from receiver_rules import REQUIRED
@@ -18,14 +18,12 @@ PURPOSE = "research"
 REQUESTER = "eu-home"
 
 
-def get_json(url, headers=None):
-    req = urllib.request.Request(url, headers=headers or {})
-    try:
-        response = urllib.request.urlopen(req, timeout=3)
-    except urllib.error.HTTPError as exc:
-        response = exc
-    with response:
-        return response.status, json.load(response)
+def get_json(port: int, path: str, headers: dict[str, str] | None = None) -> tuple[int, object]:
+    # The evidence must come directly from the local service named in the receipt.
+    with closing(HTTPConnection("localhost", port, timeout=3)) as connection:
+        connection.request("GET", path, headers=headers or {})
+        with connection.getresponse() as response:
+            return response.status, json.load(response)
 
 
 def object_or_empty(value):
@@ -77,11 +75,9 @@ def main():
     for _ in range(20):
         try:
             # These are the OPA instance and its gateway in this Compose deployment.
-            policy = get_json("http://localhost:8181/v1/policies/authz.rego")
-            consent = get_json(f"http://localhost:8181/v1/data/consent/{SUBJECT}")
-            read = get_json(
-                f"http://localhost:8081/v1/patients/{SUBJECT}?purpose={PURPOSE}", headers
-            )
+            policy = get_json(8181, "/v1/policies/authz.rego")
+            consent = get_json(8181, f"/v1/data/consent/{SUBJECT}")
+            read = get_json(8081, f"/v1/patients/{SUBJECT}?purpose={PURPOSE}", headers)
             missing = check(action, receipt, policy, consent, read, expected_policy)
             if not missing:
                 print(
@@ -105,7 +101,7 @@ def main():
                 )
                 return
             last = ", ".join(missing)
-        except (OSError, ValueError) as exc:
+        except (HTTPException, OSError, ValueError) as exc:
             last = type(exc).__name__
         time.sleep(1)
     raise SystemExit(f"Receiver observation incomplete: {last}")
