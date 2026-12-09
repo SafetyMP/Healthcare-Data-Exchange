@@ -48,7 +48,8 @@ func TestRemoteSuccessDoesNotReadSample(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"resourceType": "Patient",
-			"id":           "from-hapi",
+			"id":           "patient-eu-001",
+			"source":       "from-hapi",
 		})
 	}))
 	t.Cleanup(srv.Close)
@@ -57,8 +58,8 @@ func TestRemoteSuccessDoesNotReadSample(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if patient["id"] != "from-hapi" {
-		t.Fatalf("id=%v", patient["id"])
+	if patient["source"] != "from-hapi" {
+		t.Fatalf("source=%v", patient["source"])
 	}
 }
 
