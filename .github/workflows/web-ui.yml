@@ -21,7 +21,8 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # Pin the OS from Playwright’s supported Linux runner matrix.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: web
