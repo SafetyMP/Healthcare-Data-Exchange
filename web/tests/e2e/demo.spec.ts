@@ -434,3 +434,55 @@ test("unrecognized purpose input cannot alter workflow links", async ({ page }) 
   await expect(page.getByLabel("Purpose", { exact: true })).toHaveValue("research");
   await expect(page.locator("img[onerror]")).toHaveCount(0);
 });
+
+test("recipient follow-up distinguishes a blocked read from reported handling and exports no patient data", async ({ page }) => {
+  const apiCalls: string[] = [];
+  page.on("request", request => { if (new URL(request.url()).pathname.split("/").includes("api")) apiCalls.push(request.url()); });
+  await page.goto("./");
+  await page.getByRole("link", { name: "Review the copies already sent" }).press("Enter", { timeout: 5000 });
+  const followUp = page.getByRole("region", { name: "What happened to the copies already sent?" });
+  await expect(followUp.getByText("Recipient action list", { exact: true })).toHaveCount(0);
+  await followUp.getByRole("button", { name: "Read the replies" }).press("Enter");
+  await expect(followUp.getByRole("heading", { name: "What would you do next?" })).toBeFocused();
+  await followUp.getByRole("radio", { name: "Close the case because the gateway denied access" }).check();
+  await followUp.getByRole("button", { name: "Check my handoff" }).press("Enter");
+  const result = followUp.getByRole("region", { name: "Recipient action list" });
+  await expect(result.getByRole("heading", { name: "Recipient action list" })).toBeFocused();
+  await expect(result).toContainText("Acknowledged only");
+  await expect(result).toContainText("Restriction reported");
+  await expect(result).toContainText("does not pull back");
+  const [download] = await Promise.all([page.waitForEvent("download"), result.getByRole("button", { name: "Download follow-up note" }).click()]);
+  const { readFile } = await import("node:fs/promises");
+  const text = await readFile(await download.path(), "utf8");
+  expect(text).toContain("SYNTHETIC");
+  expect(text).toContain("PACK-R2: Acknowledged only");
+  expect(text).not.toMatch(/Anna|patient-eu|birthDate/);
+  await followUp.getByRole("combobox", { name: "Recipient replies", exact: true }).selectOption("wrong");
+  await expect(result).toHaveCount(0);
+  await followUp.getByRole("button", { name: "Read the replies" }).click();
+  await followUp.getByRole("radio", { name: "Ask for the status of the exact packet" }).check();
+  await followUp.getByRole("button", { name: "Check my handoff" }).click();
+  await expect(result).toContainText("No matching disposition observed");
+  await expect(result).toContainText("Your handoff fits the evidence");
+  const [updated] = await Promise.all([page.waitForEvent("download"), result.getByRole("button", { name: "Download follow-up note" }).click()]);
+  expect(await readFile(await updated.path(), "utf8")).toContain("PACK-R2: No matching disposition observed");
+  await page.setViewportSize({ width: 390, height: 820 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect((await new AxeBuilder({ page }).include("#recipient-followup").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  for (const [variant, choice, finding] of [
+    ["conflict", "Reconcile the recipient’s reports with its privacy owner", "Conflicting reports"],
+    ["matched", "Ask the privacy owner to review retention", "Restriction reported"],
+  ] as const) {
+    await followUp.getByRole("combobox", { name: "Recipient replies", exact: true }).selectOption(variant);
+    await expect(result).toHaveCount(0);
+    await followUp.getByRole("button", { name: "Read the replies" }).click();
+    await followUp.getByRole("radio", { name: choice }).check();
+    await followUp.getByRole("button", { name: "Check my handoff" }).click();
+    await expect(result.getByText("Registry team · PACK-R2").first().locator("..")).toContainText(finding);
+    await expect(result).toContainText("Your handoff fits the evidence");
+    await expect(result).toContainText("not proof of deletion");
+  }
+  await result.getByRole("button", { name: "Try these replies again" }).click();
+  await expect(followUp.getByRole("button", { name: "Read the replies" })).toBeFocused();
+  expect(apiCalls).toEqual([]);
+});

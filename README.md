@@ -4,6 +4,8 @@ Anna’s study roster has a record ID, but the coordinator still needs her birth
 
 In the synthetic case, the desk checks the requester, purpose and consent, then compares the steward’s proposed field list with the fields the rule allows. Try sending the requested fields, preparing identifiers only, or holding the request. The receiver’s view shows what the study team could do with your decision. The team still determines eligibility. [Open the disclosure desk](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Inspect the packet calculation](web/src/components/clinical/case-evidence.tsx)
 
+**After a withdrawal.** A blocked new read does not explain what recipients did with earlier copies. [Review the recipient replies](https://safetymp.github.io/Healthcare-Data-Exchange/#recipient-followup), choose the steward’s next action and download a synthetic handoff. [Workflow and public comparison](docs/RECIPIENT-FOLLOWUP.md).
+
 **For exchange operators.** When Anna withdraws research permission, the privacy officer asks whether a particular gateway will deny the next matching request. Inspect the withdrawal, the published rule and two possible receiver records. [Open the operator case](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Operator technical guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide)
 
 [![Pages checks and deployment](https://github.com/SafetyMP/Healthcare-Data-Exchange/actions/workflows/pages.yml/badge.svg)](https://github.com/SafetyMP/Healthcare-Data-Exchange/actions/workflows/pages.yml)

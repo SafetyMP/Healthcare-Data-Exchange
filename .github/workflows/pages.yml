@@ -39,7 +39,9 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - name: Check Lean rules used by the browser
-        run: node --experimental-strip-types formal/check-packets.mjs
+        run: |
+          node --experimental-strip-types formal/check-packets.mjs
+          lean -DwarningAsError=true --run formal/RecipientFollowup.lean
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run verify:demo

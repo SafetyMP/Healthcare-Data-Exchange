@@ -1,0 +1,28 @@
+.section { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1rem, 4vw, 2.5rem); margin: 1rem 0 1.65rem; padding-block: 1rem; border-block: 1px solid var(--border); scroll-margin-top: 1rem; }
+.section header { min-width: 0; }
+.kicker { color: var(--primary); font-size: .9rem; font-weight: 650; }
+.section h2 { font: 500 clamp(1.7rem, 3vw, 2.7rem)/1.12 Georgia, serif; margin-block: .5rem .8rem; }
+.section h3 { font: 600 1.35rem/1.2 Georgia, serif; margin-block: .5rem; }
+.section header a, .section summary { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
+.section header a { display: inline-block; margin-top: .65rem; }
+.desk { min-width: 0; padding: clamp(.8rem, 3vw, 1.25rem); background: var(--card); border: 1px solid var(--border); border-radius: .4rem; }
+.progress { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: 0 0 .5rem; margin: 0 0 .65rem; border-bottom: 1px solid var(--border); list-style: none; }
+.progress li[aria-current] { color: var(--primary); font-weight: 700; }
+.label { display: grid; gap: .25rem; font-weight: 650; }
+.label select, .answer { min-height: 44px; color: var(--foreground); background: var(--background); border: 1px solid var(--muted-foreground); border-radius: .25rem; padding: .45rem .6rem; }
+.label select { width: 100%; }
+.fact { display: grid; padding: .55rem .7rem; margin-block: .7rem; background: var(--muted); }
+.replies { list-style: none; padding: 0; margin-block: .65rem; }
+.replies li { border-top: 1px solid var(--border); padding-block: .5rem; }
+.answer { display: flex; align-items: center; gap: .5rem; margin-block: .35rem; cursor: pointer; }
+.answer:has(input:checked) { background: var(--muted); border-color: var(--primary); }
+.answer input { flex: none; accent-color: var(--primary); }
+.desk legend { font-weight: 650; }
+.primary, .secondary { min-height: 44px; border: 1px solid var(--primary); border-radius: .3rem; padding: .55rem .75rem; cursor: pointer; }
+.primary { background: var(--primary); color: var(--primary-foreground); font-weight: 650; }
+.secondary { background: var(--card); color: var(--primary); }
+.desk form > button { margin-top: .35rem; }
+.outcome details { margin-block: .6rem; }
+.outcome summary { cursor: pointer; }
+.controls { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: .75rem; }
+@media (max-width: 800px) { .section { grid-template-columns: minmax(0, 1fr); } }

@@ -10,6 +10,7 @@ import { requesterPresets, resetAccessContext } from "./use-access-context";
 import { ArrowRightLeft, ClipboardList, FileText, Users } from "lucide-react";
 import styles from "./pilot-case.module.css";
 import { OperatorCasePage } from "./operator-case";
+import { RecipientFollowupCase } from "./recipient-followup-case";
 import { parseOperatorRoute } from "./operator-model";
 
 const comparisons = [
@@ -107,6 +108,7 @@ function DisclosureCase({ hash }: { hash: string }) {
             <h1>{intro.title}</h1>
             <p>A health information exchange lets one organization request information held by another. Here you’re the data steward, the person who reviews what the receiving team needs and what can be shared.</p>
             <p>{intro.need} {intro.cost}</p>
+            <p className={styles.followupLink}><a href="#recipient-followup">Review the copies already sent</a></p>
           </div>
           <figure className={styles.handoffMap}><figcaption>How the request changes hands</figcaption><ol>
             <li><FileText aria-hidden="true"/><div><strong>European record holder</strong><span>Keeps Anna’s record. Its gateway is the service that checks incoming requests.</span></div></li>
@@ -118,6 +120,7 @@ function DisclosureCase({ hash }: { hash: string }) {
           <strong>Shared trial and this tab</strong><p>The shared request used {route.granted ? "granted" : "withheld"} consent. Anna’s current {scenario.purpose} preference in this tab is {consent ? "granted" : "withheld"}. You can replay her synthetic event to reproduce the shared input.</p>
           <button className={styles.secondary} type="button" onClick={() => simulateConsent("patient-eu-001", scenario.purpose, route.granted)}>Replay Anna’s shared {route.granted ? "grant" : "withdrawal"}</button>
         </aside>}
+        <RecipientFollowupCase />
         <ResearchRequest key={scenario.purpose} selection={index} consent={consent} plan={plan} onChange={changeCase} evidenceHref={toEvidence("fields")} />
         <section className={styles.framework} aria-labelledby="framework-heading">
           <p className={styles.kicker}>The exchange framework</p><h2 id="framework-heading">What supports the steward’s decision?</h2>

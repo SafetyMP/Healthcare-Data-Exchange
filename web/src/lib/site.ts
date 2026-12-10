@@ -10,7 +10,7 @@ export type SiteRoute = typeof SITE_ROUTES[number];
 const pages: Record<SiteRoute, { title: string; description: string; liveDescription: string }> = {
   "/": {
     title: "Research consent and pilot case",
-    description: "Decide how a study team can use Anna’s synthetic record. Compare consent receipts, field-level release and the case for a shadow pilot.",
+    description: "Decide how a study team can use Anna’s synthetic record. Review recipient replies after a withdrawal, compare field-level release and explore the case for a shadow pilot.",
     liveDescription: "Local gateway reference for synthetic patient access, purpose-specific consent and regional sharing rules. Requires the separate reference backend.",
   },
   "/patients": {
@@ -93,7 +93,7 @@ export function siteStructuredData() {
         license: `${REPOSITORY_URL}/blob/main/LICENSE`,
         sameAs: REPOSITORY_URL,
         image: new URL("social-preview.png", SITE_URL).href,
-        featureList: ["Research, treatment and derivative requests", "Patient consent replay", "Pilot capacity worksheet", "Selected-request technical trials", "Field manifest and policy digest comparison"],
+        featureList: ["Research, treatment and derivative requests", "Patient consent replay", "Recipient follow-up after a withdrawal", "Pilot capacity worksheet", "Selected-request technical trials", "Field manifest and policy digest comparison"],
         isPartOf: { "@id": `${SITE_URL}#website` },
       },
     ],
