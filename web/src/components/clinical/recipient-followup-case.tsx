@@ -33,6 +33,11 @@ const actions = {
   "review-retention": "Ask the privacy owner to review retention",
   close: "Close the case because the gateway denied access",
 } as const;
+const owners = {
+  "request-disposition": "Exchange steward",
+  "reconcile-use": "Recipient privacy owner",
+  "review-retention": "Privacy lead",
+} as const;
 const quotes = {
   "notice-received": "We received the withdrawal notice.",
   "restriction-reported": "We marked this packet restricted for research use.",
@@ -45,13 +50,17 @@ export function RecipientFollowupCase() {
   const [variant, setVariant] = useState<Variant>("acknowledged");
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const question = useRef<HTMLHeadingElement>(null);
   const outcome = useRef<HTMLHeadingElement>(null);
   const first = useRef<HTMLButtonElement>(null);
   const replies = variants[variant].replies;
+  const firstReply = replies[1];
   const rows = assessRecipientFollowup(notice, deliveries, replies);
   const priority = rows.some(row => row.next === "reconcile-use") ? "reconcile-use" :
     rows.some(row => row.next === "request-disposition") ? "request-disposition" : "review-retention";
+
+  useEffect(() => { title.current?.focus(); }, []);
 
   useEffect(() => {
     if (step === 2) question.current?.focus();
@@ -63,7 +72,7 @@ export function RecipientFollowupCase() {
     const text = [
       "SYNTHETIC · Research withdrawal follow-up · W-02",
       "A new gateway read was denied in this exercise. This does not pull back an earlier copy.",
-      ...rows.map(row => `${row.recipient} · ${row.packet}: ${stateLabels[row.status]}. ${actions[row.next]}.`),
+      ...rows.map(row => `${row.recipient} · ${row.packet}: ${stateLabels[row.status]}. ${actions[row.next]}. Next owner: ${owners[row.next]}.`),
       "No deletion, retention decision, or closure verified. Nothing was transmitted.", "",
     ].join("\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
@@ -82,21 +91,24 @@ export function RecipientFollowupCase() {
   return <section id="recipient-followup" className={styles.section} aria-labelledby="recipient-followup-title">
     <header>
       <p className={styles.kicker}>You are the exchange steward · Synthetic case</p>
-      <h2 id="recipient-followup-title" tabIndex={-1}>What happened to the copies already sent?</h2>
+      <h1 id="recipient-followup-title" ref={title} tabIndex={-1}>Who still owes a reply after withdrawal?</h1>
       <p>Anna withdrew research permission. The gateway denied a new request, but two research teams already received copies. Before the next cohort review, the privacy lead needs to know which team still owes a response.</p>
-      <a href="#operator">Inspect how the exchange checks new reads</a>
     </header>
     <div className={styles.desk}>
       <ol className={styles.progress} aria-label="Follow-up steps">
         {["Read replies", "Make the call", "Check the handoff"].map((label, i) => <li key={label} aria-current={step === i + 1 ? "step" : undefined}>{i + 1}. {label}</li>)}
       </ol>
+      <dl className={styles.fact}>
+        <div><dt>Earlier deliveries</dt><dd>PACK-R1 to Study intake · PACK-R2 to Registry team</dd></div>
+        <div><dt>Withdrawal W-02</dt><dd>Research permission withdrawn; a new read was denied.</dd></div>
+      </dl>
+      {step === 1 && <div className={styles.preview}><b>First reply to the steward · {firstReply.recipient} · {firstReply.packet}</b><p>“{quotes[firstReply.kind]}”</p></div>}
+      <button ref={first} hidden={step !== 1} className={styles.primary} type="button" onClick={() => setStep(2)}>Read the replies</button>
       <div className={styles.label}><label htmlFor="recipient-reply-set">Recipient replies</label>
         <select id="recipient-reply-set" value={variant} onChange={event => { setVariant(event.target.value as Variant); reset(); }}>
           {Object.entries(variants).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
         </select>
       </div>
-      <p className={styles.fact}><strong>New read denied</strong><span>Two earlier deliveries · PACK-R1 to Study intake; PACK-R2 to Registry team</span></p>
-      <button ref={first} hidden={step !== 1} className={styles.primary} type="button" onClick={() => setStep(2)}>Read the replies</button>
       {step === 2 && <form onSubmit={event => { event.preventDefault(); if (answer) setStep(3); }}>
         <h3 ref={question} tabIndex={-1}>What would you do next?</h3>
         {packet}
@@ -113,8 +125,10 @@ export function RecipientFollowupCase() {
           Denying a new read does not pull back an earlier copy. A handling report is not proof of deletion.</p>
         <ul className={styles.replies}>{rows.map(row => <li key={`${row.recipient}-${row.packet}`}>
           <strong>{row.recipient} · {row.packet}</strong><p>{stateLabels[row.status]} — {actions[row.next]}.</p>
+          <small>Next owner: {owners[row.next]}</small>
         </li>)}</ul>
         <details><summary>Review the replies</summary>{packet}</details>
+        <details><summary>How would we test this against the current process?</summary><p>Compare this action list with a per-recipient privacy ticket using the same deliveries and replies. Measure missed recipients, unsupported closure and time to a usable handoff. Keep the ticket if it is as reliable and takes less work. No pilot results are available.</p></details>
         <div className={styles.controls}><button className={styles.primary} type="button" onClick={download}>Download follow-up note</button>
           <button className={styles.secondary} type="button" onClick={() => { reset(); requestAnimationFrame(() => first.current?.focus()); }}>Try these replies again</button></div>
         <small>Nothing was sent. No record, consent setting, or recipient system was changed.</small>

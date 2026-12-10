@@ -55,6 +55,12 @@ export function CasePage() {
   const hash = useSyncExternalStore(subscribeRoute, () => window.location.hash, () => "");
   const operator = parseOperatorRoute(hash);
   if (operator) return <OperatorCasePage route={operator} />;
+  if (hash === "#recipient-followup") return <div className={styles.casePage}>
+    <header className={styles.masthead}><span><ArrowRightLeft aria-hidden="true" /> Healthcare Data Exchange</span>
+      <nav aria-label="Other exchange cases"><a href="#research-request">First-disclosure case</a><a href="#operator">Exchange operator case</a></nav>
+    </header>
+    <div className={styles.caseBody}><RecipientFollowupCase /></div>
+  </div>;
   return <DisclosureCase hash={hash} />;
 }
 
@@ -120,7 +126,6 @@ function DisclosureCase({ hash }: { hash: string }) {
           <strong>Shared trial and this tab</strong><p>The shared request used {route.granted ? "granted" : "withheld"} consent. Anna’s current {scenario.purpose} preference in this tab is {consent ? "granted" : "withheld"}. You can replay her synthetic event to reproduce the shared input.</p>
           <button className={styles.secondary} type="button" onClick={() => simulateConsent("patient-eu-001", scenario.purpose, route.granted)}>Replay Anna’s shared {route.granted ? "grant" : "withdrawal"}</button>
         </aside>}
-        <RecipientFollowupCase />
         <ResearchRequest key={scenario.purpose} selection={index} consent={consent} plan={plan} onChange={changeCase} evidenceHref={toEvidence("fields")} />
         <section className={styles.framework} aria-labelledby="framework-heading">
           <p className={styles.kicker}>The exchange framework</p><h2 id="framework-heading">What supports the steward’s decision?</h2>

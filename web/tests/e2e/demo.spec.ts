@@ -440,7 +440,10 @@ test("recipient follow-up distinguishes a blocked read from reported handling an
   page.on("request", request => { if (new URL(request.url()).pathname.split("/").includes("api")) apiCalls.push(request.url()); });
   await page.goto("./");
   await page.getByRole("link", { name: "Review the copies already sent" }).press("Enter", { timeout: 5000 });
-  const followUp = page.getByRole("region", { name: "What happened to the copies already sent?" });
+  await expect(page.getByRole("heading", { level: 1, name: "Who still owes a reply after withdrawal?" })).toBeFocused();
+  await expect(page.getByText("One open row on the study roster", { exact: true })).toHaveCount(0);
+  const followUp = page.getByRole("region", { name: "Who still owes a reply after withdrawal?" });
+  await expect(followUp.getByText("We received the withdrawal notice.", { exact: false })).toBeVisible();
   await expect(followUp.getByText("Recipient action list", { exact: true })).toHaveCount(0);
   await followUp.getByRole("button", { name: "Read the replies" }).press("Enter");
   await expect(followUp.getByRole("heading", { name: "What would you do next?" })).toBeFocused();
@@ -456,6 +459,8 @@ test("recipient follow-up distinguishes a blocked read from reported handling an
   const text = await readFile(await download.path(), "utf8");
   expect(text).toContain("SYNTHETIC");
   expect(text).toContain("PACK-R2: Acknowledged only");
+  expect(text).toContain("Next owner: Exchange steward");
+  await expect(result.getByText("How would we test this against the current process?")).toBeVisible();
   expect(text).not.toMatch(/Anna|patient-eu|birthDate/);
   await followUp.getByRole("combobox", { name: "Recipient replies", exact: true }).selectOption("wrong");
   await expect(result).toHaveCount(0);

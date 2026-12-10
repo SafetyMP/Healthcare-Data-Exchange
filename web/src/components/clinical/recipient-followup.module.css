@@ -1,7 +1,7 @@
 .section { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1rem, 4vw, 2.5rem); margin: 1rem 0 1.65rem; padding-block: 1rem; border-block: 1px solid var(--border); scroll-margin-top: 1rem; }
 .section header { min-width: 0; }
 .kicker { color: var(--primary); font-size: .9rem; font-weight: 650; }
-.section h2 { font: 500 clamp(1.7rem, 3vw, 2.7rem)/1.12 Georgia, serif; margin-block: .5rem .8rem; }
+.section h1 { font: 500 clamp(1.7rem, 3vw, 2.7rem)/1.12 Georgia, serif; margin-block: .5rem .8rem; }
 .section h3 { font: 600 1.35rem/1.2 Georgia, serif; margin-block: .5rem; }
 .section header a, .section summary { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
 .section header a { display: inline-block; margin-top: .65rem; }
@@ -26,3 +26,8 @@
 .outcome summary { cursor: pointer; }
 .controls { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: .75rem; }
 @media (max-width: 800px) { .section { grid-template-columns: minmax(0, 1fr); } }
+
+.fact dt { font-weight: 650; }
+.fact > div + div { margin-top: .45rem; }
+.preview { margin-block: .75rem; }
+.label { margin-top: .8rem; }
