@@ -10,6 +10,7 @@ import { requesterPresets, resetAccessContext } from "./use-access-context";
 import { ArrowRightLeft, ClipboardList, FileText, Users } from "lucide-react";
 import styles from "./pilot-case.module.css";
 import { OperatorCasePage } from "./operator-case";
+import { RecipientFollowupCase } from "./recipient-followup-case";
 import { parseOperatorRoute } from "./operator-model";
 
 const comparisons = [
@@ -54,6 +55,12 @@ export function CasePage() {
   const hash = useSyncExternalStore(subscribeRoute, () => window.location.hash, () => "");
   const operator = parseOperatorRoute(hash);
   if (operator) return <OperatorCasePage route={operator} />;
+  if (hash === "#recipient-followup") return <div className={styles.casePage}>
+    <header className={styles.masthead}><span><ArrowRightLeft aria-hidden="true" /> Healthcare Data Exchange</span>
+      <nav aria-label="Other exchange cases"><a href="#research-request">First-disclosure case</a><a href="#operator">Exchange operator case</a></nav>
+    </header>
+    <div className={styles.caseBody}><RecipientFollowupCase /></div>
+  </div>;
   return <DisclosureCase hash={hash} />;
 }
 
@@ -107,6 +114,7 @@ function DisclosureCase({ hash }: { hash: string }) {
             <h1>{intro.title}</h1>
             <p>A health information exchange lets one organization request information held by another. Here you’re the data steward, the person who reviews what the receiving team needs and what can be shared.</p>
             <p>{intro.need} {intro.cost}</p>
+            <p className={styles.followupLink}><a href="#recipient-followup">Review the copies already sent</a></p>
           </div>
           <figure className={styles.handoffMap}><figcaption>How the request changes hands</figcaption><ol>
             <li><FileText aria-hidden="true"/><div><strong>European record holder</strong><span>Keeps Anna’s record. Its gateway is the service that checks incoming requests.</span></div></li>

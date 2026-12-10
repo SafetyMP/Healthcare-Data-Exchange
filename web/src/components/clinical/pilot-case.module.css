@@ -199,3 +199,5 @@
 .readAlongBody button { margin: .6rem .5rem 0 0; border: 1px solid #6d8a7c; border-radius: .3rem; padding: .4rem .75rem; }
 .readAlongBody button:disabled { opacity: .55; }
 .compareActions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.followupLink a { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .8rem; border-radius: .3rem; background: var(--primary); color: var(--primary-foreground); font-weight: 650; }
