@@ -91,6 +91,18 @@ test("unknown demo patient, purpose, credential and consent target fail closed",
   assert.equal(requests.length, 0);
 });
 
+test("synthetic previews require a known team and an explicit boolean decision", () => {
+  const { demo, requests } = harness();
+  for (const team of ["eu-unknown", "us-unknown", "constructor", "__proto__", ["eu-home"]]) {
+    assert.equal(demo.previewPatient("patient-eu-001", "treatment", team, true).status, 401);
+  }
+  assert.equal(demo.previewPatient("patient-eu-001", "treatment", "eu-home", "false").status, 403);
+  assert.equal(demo.simulateConsent("patient-eu-001", "research", "false").status, 400);
+  assert.equal(demo.getDemoConsent("patient-eu-001", "research"), false);
+  assert.equal(demo.getDemoActivity().length, 0);
+  assert.equal(requests.length, 0);
+});
+
 test("demo identity, oversight and health use fixture results without network", async () => {
   const { api, requests } = harness();
   assert.equal((await api.resolveIdentity({ identifier: "urn:ehds:patient:eu-001" })).data.subject, "patient-eu-001");

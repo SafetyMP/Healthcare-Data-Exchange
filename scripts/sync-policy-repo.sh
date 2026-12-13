@@ -5,24 +5,17 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 POLICY_REPO_URL="${CHEX_POLICY_REPO_URL:-https://github.com/SafetyMP/healthcare-policy}"
-WORK="$(mktemp -d)"
-trap 'rm -rf "$WORK"' EXIT
+if [[ $# -ne 0 && ( $# -ne 2 || "${1:-}" != --prepare || -z "${2:-}" ) ]]; then
+  echo "usage: $0 [--prepare NEW_DIRECTORY]" >&2
+  exit 2
+fi
 
 CANONICAL_COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 CANONICAL_SHORT="$(git -C "$ROOT" rev-parse --short HEAD)"
 
-rego_bundle_hash() {
-  find "$ROOT/policy" -maxdepth 1 -name '*.rego' ! -name '*_test.rego' -print0 \
-    | LC_ALL=C sort -z \
-    | xargs -0 cat 2>/dev/null \
-    | shasum -a 256 \
-    | awk '{print $1}'
-}
-
-BUNDLE_HASH="$(rego_bundle_hash)"
-
 # shellcheck source=lib/portfolio.sh
 source "$ROOT/scripts/lib/portfolio.sh"
+BUNDLE_HASH="$(portfolio_rego_bundle_hash "$ROOT/policy")"
 COMMIT_HASH="$(portfolio_commit_rego_bundle_hash "$ROOT" "$CANONICAL_COMMIT")"
 if [[ "$COMMIT_HASH" != "$BUNDLE_HASH" ]]; then
   echo "sync-policy-repo: HEAD ${CANONICAL_COMMIT} does not contain the policy bundle being published" >&2
@@ -31,24 +24,46 @@ if [[ "$COMMIT_HASH" != "$BUNDLE_HASH" ]]; then
   exit 1
 fi
 
-echo "Cloning $POLICY_REPO_URL ..."
-git clone -q "$POLICY_REPO_URL" "$WORK/repo"
+prepare_bundle() {
+  python3 "$ROOT/scripts/lib/policy_bundle.py" prepare "$ROOT" "$CANONICAL_COMMIT" "$1"
+  if [[ "$(portfolio_rego_bundle_hash "$1")" != "$BUNDLE_HASH" ]]; then
+    echo "sync-policy-repo: prepared bytes differ from the canonical bundle" >&2
+    return 1
+  fi
+}
 
-cp "$ROOT"/policy/*.rego "$WORK/repo/" 2>/dev/null || true
-rm -f "$WORK"/repo/*_test.rego
-
-mkdir -p "$WORK/repo/.harness"
-cat > "$WORK/repo/.harness/canonical-pointer" <<EOF
-# Canonical source pointer — updated by Healthcare-Data-Exchange sync-policy-repo.sh
+write_pointer() {
+  local harness="$1/.harness"
+  if [[ -L "$harness" || -L "$harness/canonical-pointer" ]]; then
+    echo "sync-policy-repo: refusing a symlinked canonical pointer" >&2
+    return 1
+  fi
+  mkdir -p "$harness"
+  cat > "$harness/canonical-pointer" <<EOF
+# Canonical source prepared by Healthcare-Data-Exchange sync-policy-repo.sh
 canonical_repo: https://github.com/SafetyMP/Healthcare-Data-Exchange
 canonical_commit: ${CANONICAL_COMMIT}
 rego_bundle_hash: ${BUNDLE_HASH}
-synced_at: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
 EOF
+}
 
-if [[ ! -f "$WORK/repo/.manifest" ]]; then
-  echo '{"roots":["chex"]}' > "$WORK/repo/.manifest"
+# A proposed source pointer carries no timestamp or claim of publication.
+if [[ $# -eq 2 ]]; then
+  mkdir -m 700 -- "$2"
+  prepare_bundle "$2"
+  write_pointer "$2"
+  echo "Unpublished bundle prepared from $CANONICAL_COMMIT ($BUNDLE_HASH)"
+  exit 0
 fi
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+echo "Cloning $POLICY_REPO_URL ..."
+git clone -q "$POLICY_REPO_URL" "$WORK/repo"
+prepare_bundle "$WORK/repo"
+
+write_pointer "$WORK/repo"
+date -u +"synced_at: %Y-%m-%dT%H:%M:%SZ" >> "$WORK/repo/.harness/canonical-pointer"
 
 cd "$WORK/repo"
 if git diff --quiet && git diff --cached --quiet; then

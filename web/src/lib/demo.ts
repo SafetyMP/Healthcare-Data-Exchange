@@ -45,11 +45,11 @@ const STORAGE_KEY = "chex-synthetic-demo-v1";
 const PURPOSES: readonly DemoPurpose[] = ["treatment", "research", "derivative"];
 // Match the requesting-team presets without importing their client hook (which
 // imports this module). Activity stores readable preset names, never credentials.
-const REQUESTER_LABELS: Record<CredentialProfile, string> = {
-  "eu-visiting": "EU visiting care team",
-  "eu-home": "EU home care team",
-  "us-home": "US home care team",
-  "us-clinician": "US care team · limited cross-region access",
+const REQUESTERS: Record<CredentialProfile, { label: string; region: DemoPatient["region"] }> = {
+  "eu-visiting": { label: "EU visiting care team", region: "EU" },
+  "eu-home": { label: "EU home care team", region: "EU" },
+  "us-home": { label: "US home care team", region: "US" },
+  "us-clinician": { label: "US care team · limited cross-region access", region: "US" },
 };
 let memoryState: DemoState | undefined;
 
@@ -158,11 +158,11 @@ export function simulatePatient(id: string, purpose: string, credential: Credent
 /** Evaluates a supplied synthetic trial without writing consent or recording activity. */
 export function previewPatient(id: string, purpose: string, credential: CredentialProfile | undefined, granted: boolean, log?: typeof record): ApiResult<Record<string, unknown>> {
   const patient = DEMO_PATIENTS.find((entry) => entry.id === id);
-  if (!credential) {
+  if (typeof credential !== "string" || !Object.hasOwn(REQUESTERS, credential)) {
     log?.("Request not evaluated", "Unrecognized requester · choose a demo caller profile", "blocked");
     return failure(401, "invalid_credential", "Choose a recognized demo caller profile.");
   }
-  const requester = REQUESTER_LABELS[credential];
+  const { label: requester, region: requesterRegion } = REQUESTERS[credential];
   if (!patient) {
     log?.("Request not evaluated", `${requester} · patient is not in the synthetic demo`, "blocked");
     return failure(404, "patient_not_found", "This patient is not in the synthetic demo. Choose one of the sample patients.");
@@ -171,11 +171,10 @@ export function previewPatient(id: string, purpose: string, credential: Credenti
     log?.("Request not evaluated", `${patient.name} · ${requester} · unrecognized purpose`, "blocked");
     return failure(400, "invalid_purpose", "Choose treatment, research, or derivative use.");
   }
-  if (!granted) {
+  if (granted !== true) {
     log?.("Access blocked", `${patient.name} · ${requester} · ${purpose} consent is not granted`, "blocked");
     return failure(403, "consent_required", `Consent for ${purpose} is not granted. Review this patient's consent, then check access again.`);
   }
-  const requesterRegion = credential.startsWith("eu-") ? "EU" : "US";
   const crossBloc = requesterRegion !== patient.region;
   const derivativeException = crossBloc && credential === "us-clinician" && purpose === "derivative";
   if (crossBloc && !derivativeException) {
@@ -209,6 +208,7 @@ export function simulateConsent(patientId: string, purpose: string, granted: boo
   const patient = DEMO_PATIENTS.find((entry) => entry.id === patientId);
   if (!patient) return failure(404, "patient_not_found", "Choose a patient from the synthetic demo.");
   if (!isPurpose(purpose)) return failure(400, "invalid_purpose", "Choose treatment, research, or derivative use.");
+  if (typeof granted !== "boolean") return failure(400, "invalid_consent", "Choose grant or revoke.");
   const state = readState();
   const flags = state.consent[patientId];
   if (!flags) return failure(404, "patient_not_found", "No consent record exists for this patient.");

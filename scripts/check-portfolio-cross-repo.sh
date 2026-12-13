@@ -35,8 +35,9 @@ if [[ -z "$s_hash" || "$s_hash" != "$p_hash" ]]; then
 fi
 
 commit="$(portfolio_field "$STAMP" published_commit)"
-if [[ -z "$commit" ]]; then
-  echo "MISSING published_commit in $STAMP" >&2
+if [[ "$(portfolio_field "$POINTER" canonical_commit)" != "$commit" ||
+      "$(portfolio_field "$POINTER" canonical_repo)" != "https://github.com/SafetyMP/Healthcare-Data-Exchange" ]]; then
+  echo "MISMATCH canonical repository or published commit in mirror pointer" >&2
   exit 1
 fi
 commit_hash="$(portfolio_commit_rego_bundle_hash "$ROOT" "$commit")"
@@ -46,4 +47,11 @@ if [[ "$commit_hash" != "$s_hash" || "$commit_hash" != "$mirror_hash" ]]; then
   exit 1
 fi
 
+current="$(portfolio_rego_bundle_hash "$ROOT/policy")"
+if [[ "$current" != "$(portfolio_field "$STAMP" rego_bundle_hash)" || "$current" != "$s_hash" ]]; then
+  echo "Publication pending: working policy $current differs from its stamp or the published bundle $s_hash" >&2
+  exit 1
+fi
+# Hashing concatenated bytes alone misses renamed files and empty additions.
+python3 "$ROOT/scripts/lib/policy_bundle.py" check "$ROOT" "$commit" "$MIRROR"
 echo "check-portfolio-cross-repo: ok"

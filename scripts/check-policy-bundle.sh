@@ -27,7 +27,7 @@ if [[ ! -f "$STAMP" ]]; then
   exit 1
 fi
 
-STAMP_HASH="$(awk -F': ' '/^rego_bundle_hash:/{print $2}' "$STAMP" | tr -d ' "')"
+STAMP_HASH="$(portfolio_field "$STAMP" rego_bundle_hash)"
 if [[ -z "$STAMP_HASH" ]]; then
   echo "check-policy-bundle: invalid stamp file" >&2
   exit 1
@@ -65,4 +65,4 @@ if [[ "$HASH" != "$STAMP_HASH" ]]; then
   exit 1
 fi
 
-echo "check-policy-bundle: ok ($HASH)"
+portfolio_report_integrity check-policy-bundle "$HASH" "$published_hash"

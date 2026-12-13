@@ -20,7 +20,7 @@ if [[ ! -f "$STAMP" ]]; then
   exit 1
 fi
 
-stamped="$(grep '^rego_bundle_hash:' "$STAMP" | awk '{print $2}' || true)"
+stamped="$(portfolio_field "$STAMP" rego_bundle_hash)"
 if [[ -z "$stamped" ]]; then
   echo "check-policy-sync: invalid stamp file" >&2
   exit 1
@@ -58,4 +58,4 @@ if [[ "$HASH" != "$stamped" ]]; then
   exit 1
 fi
 
-echo "check-policy-sync: ok ($HASH)"
+portfolio_report_integrity check-policy-sync "$HASH" "$published_hash"

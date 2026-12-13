@@ -2,11 +2,18 @@
 # Generate local OPAL dev secrets for secure-mode compose (ADR 0011).
 # Writes deploy/opal/dev-secrets.env and deploy/opal/keys/ (both gitignored).
 set -euo pipefail
+umask 077
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 KEY_DIR="$ROOT/deploy/opal/keys"
 SECRETS="$ROOT/deploy/opal/dev-secrets.env"
 
+for path in "$ROOT/deploy/opal" "$KEY_DIR" "$KEY_DIR/opal_rsa" "$KEY_DIR/opal_rsa.pub" "$SECRETS" "$ROOT/deploy/opal/runtime"; do
+  if [[ -L "$path" ]]; then
+    echo "Development credential paths must not be symlinks." >&2
+    exit 1
+  fi
+done
 mkdir -p "$KEY_DIR"
 
 if [[ ! -f "$KEY_DIR/opal_rsa" ]]; then
@@ -41,4 +48,5 @@ CHEX_ADMIN_SECRET=${ADMIN}
 EOF
 
 chmod 600 "$SECRETS" "$KEY_DIR/opal_rsa"
+"$ROOT/scripts/lib/scope-dev-secrets.sh"
 echo "Wrote $SECRETS (and keys under deploy/opal/keys/)"

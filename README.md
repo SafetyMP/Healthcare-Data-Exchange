@@ -102,6 +102,15 @@ From the repository root, with Docker Compose available:
 
 The startup script builds the services, creates gitignored development secrets on
 first run, and waits for service health. HAPI startup can take several minutes.
+Use `run-dev.sh` after upgrading an existing checkout. It refreshes the
+per-service environment files without rotating your local credentials.
+The gateway writes only to `data/keys` and `data/audit` as the invoking user.
+If an older container created root-owned files there, restore ownership to your
+development user before starting the stack. Preserve existing keys and audit data.
+Startup preserves erasure markers. The demo and adversarial scripts reset them
+when replaying their synthetic scenarios.
+Published ports listen on IPv4 loopback. The isolated PostgreSQL networks
+retain development credentials for compatibility with existing volumes.
 The cooperative demo exercises synthetic reads and consent changes; the adversarial
 script checks authorization and residency denial paths. See
 [backend architecture and data flows](docs/architecture/overview.md) for the service boundaries.
@@ -135,8 +144,9 @@ patient data. The [security policy](SECURITY.md) describes reporting and boundar
 | Running stack | `./scripts/demo.sh` and `./scripts/adversarial.sh` | Cooperative and adversarial service scenarios; requires Compose |
 
 Install Chromium for frontend tests with `cd web && npx playwright install chromium`.
-The hermetic backend gate requires Go **1.22+**, Python **3.12+**, PyYAML, and
-`curl`; its first run may download pinned OPA and install local Python environments.
+The hermetic backend gate requires Go **1.26.12+**, Python **3.12+**, PyYAML,
+`curl`, and Elan for the pinned Lean toolchain. Its first run may download
+pinned OPA and install local Python environments.
 The [contribution guide](CONTRIBUTING.md) documents environment details and checks.
 
 [GitHub Actions](https://github.com/SafetyMP/Healthcare-Data-Exchange/actions) records
