@@ -8,23 +8,18 @@ experiments. Browser outcomes and backend enforcement are different evidence.
 
 ## First-time paths
 
-| Your task | Read in this order |
-|---|---|
-| Explore the product | [Live demo](https://safetymp.github.io/Healthcare-Data-Exchange/) → [current product scope](product-mandate.md) → [selected-case evidence](exchange-operations.md) |
-| Review the design | [Experience redesign](experience-redesign.md) → [independent experience review](live-experience-review.md) → [roadmap](roadmap.md) |
-| Develop the frontend | [Web setup, modes and tests](../web/README.md) → [contribution guide](../CONTRIBUTING.md) |
-| Work on backend behavior | [Architecture](architecture/overview.md) → [data flows](architecture/data-flows.md) → [threat model](adr/0000-threat-model.md) → [contribution guide](../CONTRIBUTING.md) |
-| Use a coding agent | [AGENTS.md](../AGENTS.md) → task-specific source and instructions; [llms.txt](../llms.txt) is a navigation aid |
-| Maintain GitHub presentation or hosting | [Repository settings](maintainer-github-settings.md) → [frontend Pages deployment](../web/README.md#github-pages) → [assets](assets/README.md) |
+| Your task | Start here |
+| --- | --- |
+| Prepare a research packet | [Disclosure desk](exchange-operations.md) and [interactive field comparison](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/withheld/fields/selected) |
+| Handle a withdrawal | [Follow up on copies already sent](RECIPIENT-FOLLOWUP.md) and [observe a new read](exchange-operations.md#observe-a-consent-mutation-at-one-running-receiver) |
+| Check what the implementation proves | [Browser projection and gateway disclosure](architecture/disclosure.md) and [verification commands](../README.md#verification-and-evidence) |
+| Develop the frontend | [Web setup, modes and tests](../web/README.md) and [contribution guide](../CONTRIBUTING.md) |
+| Run the backend | [Local setup](../README.md#run-the-reference-backend), [architecture](architecture/overview.md), [data flows](architecture/data-flows.md) and [threat model](adr/0000-threat-model.md) |
+| Use a coding agent | [Repository instructions](../AGENTS.md), [task guide](agent-guide.md) and [source index](../llms.txt) |
+| Maintain GitHub presentation or hosting | [Repository settings](maintainer-github-settings.md), [discovery metadata](discoverability.md), [Pages deployment](../web/README.md#github-pages) and [assets](assets/README.md) |
 
-## Current scope and implementation
-
-- [Product scope](product-mandate.md): intended audience, core workflow, boundaries, and acceptance criteria.
-- [Web workspace](../web/README.md): reproducible setup for both modes and actual package scripts.
-- [Architecture overview](architecture/overview.md): browser simulation and reference service boundaries.
-- [Data flows](architecture/data-flows.md): backend request and consent paths.
-- [Roadmap](roadmap.md): implemented work and proposed next steps.
-- [Synthetic fixtures](../fhir/samples/README.md): sample-data provenance and limits.
+See the [product scope](product-mandate.md), [roadmap](roadmap.md) and
+[synthetic fixture notes](../fhir/samples/README.md) for intended use and limitations.
 
 ## Design and verification records
 
@@ -33,8 +28,9 @@ research, clinical validation, or blanket proof of deployment safety.
 
 | Record | Scope |
 |---|---|
-| [Experience redesign](experience-redesign.md) | Source-based friction hypotheses, implemented workflow, and verification boundaries |
-| [Independent live experience review](live-experience-review.md) | Reviewer-directed inspection, reproduced issues, fixes, and regression evidence |
+| [Earlier guided walkthrough](evidence/guided-walkthrough.md) | Original nine checkpoints and test scope |
+| [Experience redesign](evidence/experience-redesign.md) | Source-based friction hypotheses, implemented workflow, and verification boundaries |
+| [Independent live experience review](evidence/live-experience-review.md) | Reviewer-directed inspection, reproduced issues, fixes, and regression evidence |
 | [Consent case and implementation evidence](exchange-operations.md) | Selected consent trial, field comparison, receiver uncertainty and mirror provenance |
 | [Earlier demo baseline](evidence/demo-baseline.md) | Historical backend evidence; retain its original scope and date |
 | [GitHub Actions](https://github.com/SafetyMP/Healthcare-Data-Exchange/actions) | Per-run remote checks and deployment records |
