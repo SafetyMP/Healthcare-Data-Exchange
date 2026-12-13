@@ -1,6 +1,13 @@
+x-service-security: &service-security
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
 services:
   postgres-eu:
-    image: postgres:16-alpine
+    networks: [eu-db]
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
     environment:
       POSTGRES_DB: hapi
       POSTGRES_USER: admin
@@ -14,7 +21,8 @@ services:
       retries: 10
 
   hapi-eu:
-    image: hapiproject/hapi:latest
+    networks: [default, eu-db]
+    image: hapiproject/hapi:latest@sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f
     depends_on:
       postgres-eu:
         condition: service_healthy
@@ -26,7 +34,7 @@ services:
       spring.jpa.properties.hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
       hapi.fhir.fhir_version: R4
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/fhir/metadata >/dev/null || exit 1"]
       interval: 15s
@@ -35,7 +43,8 @@ services:
       start_period: 120s
 
   postgres-us:
-    image: postgres:16-alpine
+    networks: [us-db]
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
     environment:
       POSTGRES_DB: hapi
       POSTGRES_USER: admin
@@ -49,7 +58,8 @@ services:
       retries: 10
 
   hapi-us:
-    image: hapiproject/hapi:latest
+    networks: [default, us-db]
+    image: hapiproject/hapi:latest@sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f
     depends_on:
       postgres-us:
         condition: service_healthy
@@ -61,7 +71,7 @@ services:
       spring.jpa.properties.hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
       hapi.fhir.fhir_version: R4
     ports:
-      - "8083:8080"
+      - "127.0.0.1:8083:8080"
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://localhost:8080/fhir/metadata >/dev/null || exit 1"]
       interval: 15s
@@ -71,7 +81,8 @@ services:
 
   # --- OPAL: dynamic policy + consent data sync (ADR 0007) ---
   broadcast_channel:
-    image: postgres:16-alpine
+    networks: [broadcast-db]
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: postgres
@@ -83,10 +94,11 @@ services:
       retries: 10
 
   consent-service:
+    <<: *service-security
     build:
       context: ../services/consent-service
     env_file:
-      - opal/dev-secrets.env
+      - opal/runtime/publisher.env
     environment:
       OPAL_SERVER_URL: http://opal-server:7002
       CHEX_CONSENT_DATA_URL: http://consent-service:8084/policy-data?include_revisions=true
@@ -94,35 +106,37 @@ services:
       CHEX_OPAL_PUBLISH: "1"
       CHEX_OPAL_SECURE: "1"
     ports:
-      - "8084:8084"
+      - "127.0.0.1:8084:8084"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8084/health')"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8084/health')"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   identity-broker:
+    <<: *service-security
     build:
       context: ../services/identity-broker
     environment:
       CHEX_IDENTITY_REGISTRY: /workspace/config/identity-registry.yaml
     volumes:
-      - ..:/workspace
+      - ../config/identity-registry.yaml:/workspace/config/identity-registry.yaml:ro
     ports:
-      - "8085:8085"
+      - "127.0.0.1:8085:8085"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8085/health')"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8085/health')"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   opal-server:
-    image: permitio/opal-server:latest-alpine
+    networks: [default, broadcast-db]
+    image: permitio/opal-server:latest-alpine@sha256:ccd5ab83b089d3442263e3438dddcd36e3568406dd6dc9a59bd32e4219189601
     depends_on:
       broadcast_channel:
         condition: service_healthy
     env_file:
-      - opal/dev-secrets.env
+      - opal/runtime/server.env
     environment:
       OPAL_BROADCAST_URI: postgres://postgres:postgres@broadcast_channel:5432/postgres
       UVICORN_NUM_WORKERS: "4"
@@ -132,17 +146,17 @@ services:
       OPAL_LOG_FORMAT_INCLUDE_PID: "true"
       LOG_DIAGNOSE: "false"
     ports:
-      - "7002:7002"
+      - "127.0.0.1:7002:7002"
 
   opal-client:
-    image: permitio/opal-client:latest-alpine
+    image: permitio/opal-client:latest-alpine@sha256:6799a0f66cf6a347a95b226fcc9ec304dd872220ec37e7c4ff498f6383b1784b
     depends_on:
       opal-server:
         condition: service_started
       consent-service:
         condition: service_healthy
     env_file:
-      - opal/dev-secrets.env
+      - opal/runtime/client.env
     environment:
       OPAL_SERVER_URL: http://opal-server:7002
       OPAL_INLINE_OPA_LOG_FORMAT: http
@@ -151,8 +165,8 @@ services:
       - ./opal/entrypoint-client.sh:/entrypoint-client.sh:ro
     command: sh -c "exec sh /entrypoint-client.sh"
     ports:
-      - "8181:8181"
-      - "7766:7000"
+      - "127.0.0.1:8181:8181"
+      - "127.0.0.1:7766:7000"
     healthcheck:
       test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8181/health')\" || exit 1"]
       interval: 5s
@@ -161,17 +175,20 @@ services:
       start_period: 30s
 
   ai-governance:
+    <<: *service-security
     build:
       context: ../services/ai-governance
     ports:
-      - "8082:8082"
+      - "127.0.0.1:8082:8082"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/health')"]
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8082/health')"]
       interval: 5s
       timeout: 5s
       retries: 10
 
   gateway:
+    <<: *service-security
+    user: "${CHEX_GATEWAY_UID:-65532}:${CHEX_GATEWAY_GID:-65532}"
     build:
       context: ../services/gateway
     depends_on:
@@ -186,7 +203,7 @@ services:
       hapi-eu:
         condition: service_started
     env_file:
-      - opal/dev-secrets.env
+      - opal/runtime/gateway.env
     environment:
       CHEX_ROOT: /workspace
       CHEX_ROUTING_CONFIG: /workspace/config/routing.yaml
@@ -202,10 +219,24 @@ services:
       CHEX_EU_AUTH_CONFIG: /workspace/config/eu-auth.yaml
       CHEX_GATEWAY_ADDR: ":8081"
     volumes:
-      - ..:/workspace
+      - ../config/routing.yaml:/workspace/config/routing.yaml:ro
+      - ../config/ssraa.yaml:/workspace/config/ssraa.yaml:ro
+      - ../config/eu-auth.yaml:/workspace/config/eu-auth.yaml:ro
+      - ../fhir/samples:/workspace/fhir/samples:ro
+      - ../fhir/capability/us-cell.json:/workspace/fhir/capability/us-cell.json:ro
+      - ../data/audit:/workspace/data/audit
+      - ../data/keys:/workspace/data/keys
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     working_dir: /workspace
+
+networks:
+  eu-db:
+    internal: true
+  us-db:
+    internal: true
+  broadcast-db:
+    internal: true
 
 volumes:
   postgres-eu-data:

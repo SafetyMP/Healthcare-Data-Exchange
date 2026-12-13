@@ -18,12 +18,34 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-mkdir -p "$ROOT/data/keys"
-rm -f "$ROOT"/data/keys/*.shredded
+CHEX_GATEWAY_UID="$(id -u)"
+CHEX_GATEWAY_GID="$(id -g)"
+export CHEX_GATEWAY_UID CHEX_GATEWAY_GID
+data_error() {
+  echo "Cannot use $1. Check for symlinks and restore access for the development user. Preserve existing keys and audit data." >&2
+  exit 1
+}
+
+# Existing volumes may have been written by a root container. A healthy gateway
+# still needs to read the keys and append to the audit file on its first request.
+[[ ! -L "$ROOT/data" ]] || data_error "$ROOT/data"
+for dir in "$ROOT/data/keys" "$ROOT/data/audit"; do
+  [[ ! -L "$dir" ]] || data_error "$dir"
+  (umask 077 && mkdir -p "$dir") || data_error "$dir"
+  [[ -r "$dir" && -w "$dir" && -x "$dir" ]] || data_error "$dir"
+done
+for file in "$ROOT"/data/keys/*.key "$ROOT"/data/keys/*.shredded "$ROOT/data/audit/eu.jsonl"; do
+  [[ ! -L "$file" ]] || data_error "$file"
+  [[ -e "$file" ]] || continue
+  [[ -f "$file" && -r "$file" && -w "$file" ]] || data_error "$file"
+done
+# Leave erasure markers intact until a demo scenario explicitly resets its fixture.
 
 if [[ ! -f "$ROOT/deploy/opal/dev-secrets.env" ]]; then
   echo "Generating OPAL dev secrets (first run)..."
   "$ROOT/scripts/generate-opal-dev-secrets.sh"
+else
+  "$ROOT/scripts/lib/scope-dev-secrets.sh"
 fi
 chmod +x "$ROOT/deploy/opal/entrypoint-client.sh"
 

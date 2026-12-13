@@ -45,6 +45,7 @@
     "@types/react-dom": "^19.2.4",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
+    "fast-check": "4.11.0",
     "gifenc": "^1.0.3",
     "pngjs": "^7.0.0",
     "tailwindcss": "^4",

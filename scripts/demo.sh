@@ -42,10 +42,14 @@ fi
 
 log() { echo ""; echo "== $* =="; }
 
-# read_code SUBJECT PURPOSE AUTH_HEADER -> echoes HTTP status, body to /tmp/chex-read.json
+# Isolate each demo invocation and retain only the most recent response.
+response=$(mktemp "${TMPDIR:-/tmp}/chex-demo.XXXXXXXX")
+trap 'rm -f -- "$response"' EXIT
+
+# read_code SUBJECT PURPOSE AUTH_HEADER -> echoes HTTP status, body to $response
 read_code() {
   local subject="$1" purpose="$2" auth="$3"
-  curl -s -o /tmp/chex-read.json -w "%{http_code}" \
+  curl -s -o "$response" -w "%{http_code}" \
     -H "Authorization: ${auth}" \
     "$GW/v1/patients/${subject}?purpose=${purpose}"
 }
@@ -113,7 +117,7 @@ log "Load this repo's policy into OPA"
 
 if [[ "${CHEX_OPAL_SECURE:-0}" == "1" ]]; then
   log "0. OPAL secure mode — unauthenticated publish denied (expect 401/403)"
-  code=$(curl -s -o /tmp/chex-opal-unauth.json -w "%{http_code}" \
+  code=$(curl -s -o "$response" -w "%{http_code}" \
     -X POST "http://localhost:7002/data/config" \
     -H "Content-Type: application/json" \
     -d '{"entries":[]}')
@@ -126,41 +130,41 @@ fi
 
 log "1. Intra-EU treatment read (expect 200)"
 curl -fsS -H "Authorization: ${EU_VISITING_AUTH}" \
-  "$GW/v1/patients/patient-eu-001?purpose=treatment" | tee /tmp/chex-demo-allow.json
-grep -q '"patient"' /tmp/chex-demo-allow.json
+  "$GW/v1/patients/patient-eu-001?purpose=treatment" | tee "$response"
+grep -q '"patient"' "$response"
 
 log "2. Research without consent — patient-eu-001 (expect 403)"
 code=$(read_code patient-eu-001 research "$EU_HOME_AUTH")
 [[ "$code" == "403" ]]
-grep -q 'policy_denied' /tmp/chex-read.json
+grep -q 'policy_denied' "$response"
 echo "  403 consent_required (as expected)"
 
 log "4. Cross-bloc derivative exception — US clinician to EU patient (expect 200, min fields)"
 curl -fsS -H "Authorization: ${US_CLINICIAN_AUTH}" \
   "$GW/v1/patients/patient-eu-001?purpose=derivative" \
-  | tee /tmp/chex-demo-cross-exception.json
+  | tee "$response"
 python3 -c "
-import json
-p = json.load(open('/tmp/chex-demo-cross-exception.json'))
+import json, sys
+p = json.load(sys.stdin)
 fields = set(p.get('min_necessary_fields', []))
 patient = p.get('patient', {})
 assert fields == {'id', 'resourceType'}, fields
 assert set(patient.keys()) <= {'id', 'resourceType'}, patient.keys()
-"
+" < "$response"
 
 log "5. US TEFCA secondary — intra-US treatment read with SSRAA (expect 200)"
 curl -fsS -H "Authorization: $SSRA_AUTH" \
   "$GW/v1/patients/patient-us-001?purpose=treatment" \
-  | tee /tmp/chex-demo-us.json
-grep -q 'us-home' /tmp/chex-demo-us.json
+  | tee "$response"
+grep -q 'us-home' "$response"
 
 log "6a. Identity broker service — direct ITI-78 resolve (expect 200)"
-curl -fsS "http://localhost:8085/v1/resolve?identifier=urn:tefca:patient:us-001" | tee /tmp/chex-demo-broker-svc.json
-grep -q 'patient-us-001' /tmp/chex-demo-broker-svc.json
+curl -fsS "http://localhost:8085/v1/resolve?identifier=urn:tefca:patient:us-001" | tee "$response"
+grep -q 'patient-us-001' "$response"
 
 log "6. Identity broker via gateway (expect 200)"
-curl -fsS "$GW/v1/identity/resolve?identifier=urn:tefca:patient:us-001" | tee /tmp/chex-demo-broker.json
-grep -q 'patient-us-001' /tmp/chex-demo-broker.json
+curl -fsS "$GW/v1/identity/resolve?identifier=urn:tefca:patient:us-001" | tee "$response"
+grep -q 'patient-us-001' "$response"
 
 log "6b. Register EU-002 identifier on broker; gateway patient read by identifier only (expect 200)"
 curl -fsS -X POST "http://localhost:8085/v1/identifiers" \
@@ -169,8 +173,8 @@ curl -fsS -X POST "http://localhost:8085/v1/identifiers" \
   >/dev/null
 curl -fsS -H "Authorization: ${EU_HOME_AUTH}" \
   "$GW/v1/patients/_?identifier=urn:ehds:patient:eu-002&purpose=research" \
-  | tee /tmp/chex-demo-broker-read.json
-grep -q 'patient-eu-002' /tmp/chex-demo-broker-read.json
+  | tee "$response"
+grep -q 'patient-eu-002' "$response"
 
 log "7. Dynamic consent — patient-eu-002 research allowed now (expect 200)"
 code=$(read_code patient-eu-002 research "$EU_HOME_AUTH")
@@ -180,15 +184,15 @@ echo "  200 (consent active)"
 log "7a–b. Observe withdrawal and re-grant at this receiver"
 for action in revoke grant; do
   curl -fsS -X POST -H "Authorization: ${ADMIN_AUTH}" \
-    "$GW/v1/admin/consent?subject=patient-eu-002&action=${action}&purpose=research" |
-    CHEX_RECEIVER_PROBE_AUTH="$EU_HOME_AUTH" python3 "$ROOT/scripts/observe_receiver.py" "$action"
+    "$GW/v1/admin/consent?subject=patient-eu-002&action=${action}&purpose=research" -o "$response"
+  CHEX_RECEIVER_PROBE_AUTH="$EU_HOME_AUTH" python3 "$ROOT/scripts/observe_receiver.py" "$action" < "$response"
 done
 
 log "8. AI triage with human oversight"
 triage=$(curl -fsS -X POST "$GW/v1/ai/triage" \
   -H "Content-Type: application/json" \
   -d '{"subject_pseudonym":"demo","features":{"age":55}}')
-echo "$triage" | tee /tmp/chex-demo-ai.json
+printf '%s\n' "$triage"
 echo "$triage" | grep -q 'pending_human_oversight'
 decision_id=$(python3 -c "import json,sys; print(json.load(sys.stdin)['decision_id'])" <<<"$triage")
 curl -fsS -X POST "http://localhost:8082/v1/decisions/${decision_id}/approve" | grep -q approved

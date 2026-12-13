@@ -8,6 +8,7 @@ data/
 *.key
 deploy/opal/dev-secrets.env
 deploy/opal/keys/
+deploy/opal/runtime/
 .cursor/session-mode.json
 
 # Python

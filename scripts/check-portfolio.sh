@@ -43,4 +43,7 @@ if [[ -x "$ROOT/scripts/check-policy-sync.sh" ]]; then
   "$ROOT/scripts/check-policy-sync.sh"
 fi
 
+echo "== portfolio: offline publication checks =="
+python3 scripts/test_policy_publication.py
+
 echo "check-portfolio: ok"

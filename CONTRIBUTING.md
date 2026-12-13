@@ -42,7 +42,11 @@ Use only fictional data in screenshots and reports.
 
 ## Work on the reference backend
 
-Prerequisites: Docker, Go 1.22+, Python 3.12+, `curl`, and PyYAML. From the repository root:
+Backend checks require Go 1.26.12+, Python 3.12+, `curl`, PyYAML, and Elan
+for the [pinned Lean toolchain](lean-toolchain). CI reads the Go version from
+[`services/gateway/go.mod`](services/gateway/go.mod). When raising it, also update
+the builder tag and digest in the [gateway Dockerfile](services/gateway/Dockerfile).
+Install Docker with Compose for the running stack. Run these commands from the repository root.
 
 ```bash
 ./scripts/verify.sh          # hermetic checks; no Docker

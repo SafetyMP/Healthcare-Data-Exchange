@@ -1,8 +1,17 @@
-FROM python:3.12-slim@sha256:78387bc3881b8273120a12ebe6c1ab22b018ccc2c9adf565ae1ac9b536e184ea
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS runtime
+RUN apk upgrade --no-cache && apk add --no-cache python3
+
+FROM runtime AS dependencies
+COPY requirements.txt /requirements.txt
+RUN apk add --no-cache py3-pip && \
+    python3 -m pip install --target=/dependencies --ignore-installed --no-cache-dir \
+    --only-binary=:all: --require-hashes -r /requirements.txt
+
+FROM runtime
 WORKDIR /app
-COPY requirements.txt ./
-RUN pip install --no-cache-dir --require-hashes -r requirements.txt
+COPY --from=dependencies /dependencies /dependencies
 COPY chex_consent ./chex_consent
-ENV PYTHONPATH=/app
+ENV PYTHONPATH=/app:/dependencies PYTHONDONTWRITEBYTECODE=1
+USER 65532:65532
 EXPOSE 8084
-CMD ["uvicorn", "chex_consent.main:app", "--host", "0.0.0.0", "--port", "8084"]
+CMD ["python3", "-m", "uvicorn", "chex_consent.main:app", "--host", "0.0.0.0", "--port", "8084"]
