@@ -9,6 +9,7 @@ import { resetSelectedPatient } from "./patient-selector";
 import { requesterPresets, resetAccessContext } from "./use-access-context";
 import { ArrowRightLeft, ClipboardList, FileText, Users } from "lucide-react";
 import styles from "./pilot-case.module.css";
+import { ShiftHandoffCase } from "./shift-handoff-case";
 import { OperatorCasePage } from "./operator-case";
 import { RecipientFollowupCase } from "./recipient-followup-case";
 import { parseOperatorRoute } from "./operator-model";
@@ -53,6 +54,7 @@ function subscribeRoute(listener: () => void) {
 
 export function CasePage() {
   const hash = useSyncExternalStore(subscribeRoute, () => window.location.hash, () => "");
+  if (hash === "#shift-handoff") return <ShiftHandoffCase />;
   const operator = parseOperatorRoute(hash);
   if (operator) return <OperatorCasePage route={operator} />;
   if (hash === "#recipient-followup") return <div className={styles.casePage}>
@@ -121,6 +123,7 @@ function DisclosureCase({ hash }: { hash: string }) {
                 record?.scrollIntoView({ block: "start" });
               }}>Review request {scenario.id}</button>
               <a href="#recipient-followup">Review the copies already sent</a>
+              <a href="#shift-handoff">Brief the next shift after withdrawal</a>
             </div>
           </div>
           <figure className={styles.handoffMap}><figcaption>How the request changes hands</figcaption><ol>

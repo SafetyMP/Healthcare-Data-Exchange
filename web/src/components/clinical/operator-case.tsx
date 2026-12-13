@@ -110,6 +110,7 @@ function CaseDesk({ route }: { route: OperatorRoute }) {
         <dl className={styles.records}><div><dt>Still unknown</dt><dd>{result.unknown}</dd></div><div><dt>Next owner</dt><dd>{result.owner}</dd></div></dl>
         <p><a href={operatorHref({ ...route, packet: next, choice: null })}>Try File {next.toUpperCase()}</a> with the same withdrawal and rule.</p>
       </section>}</div>
+      {route.packet === "d" && <p><a href="#shift-handoff">Brief the next shift on this read and two earlier copies</a></p>}
       <a className={styles.guideLink} href={operatorHref({ ...route, guide: true })}><BookOpen size={18} aria-hidden="true" />Trace this decision</a>
     </section>
     <Investment />

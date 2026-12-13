@@ -35,6 +35,27 @@ progress. If storage is unavailable, state lasts only until reload. Do not enter
 real patient data. These fixture decisions are not evidence that OPA, OPAL, HAPI,
 or a clinical AI model ran.
 
+## Brief the next shift
+
+[Open fictional file W-17](https://safetymp.github.io/Healthcare-Data-Exchange/#shift-handoff).
+Anna withdrew research permission at 09:00 UTC. The privacy lead needs three
+actions before the roster meeting. Choose a response for the European gateway
+and for each earlier copy, then check the proposed handoff. Printing or
+downloading gives the supported actions even if a trainee made a different
+choice. No report is sent.
+
+Try 09:03, then 09:10. Changing the cutoff clears the draft. At 09:03 the
+gateway has no matching response on file. North has acknowledged the notice
+and South reports a restriction. By 09:10 the gateway has returned three fields
+and then denied a later read. South has also reported continuing use. North’s
+acknowledgement still says nothing about how the copy was handled.
+
+The [case model](src/components/clinical/shift-handoff.ts) reuses the gateway
+observations for file D and applies the recipient checks to two copies created
+for W-17. It never infers a delivery from a gateway read. The separate disclosure
+desk and recipient exercises do not change this fixed example. Reloading
+starts a new 09:10 review.
+
 ## Review a gateway shift
 
 The [operator model](src/components/clinical/operator-model.ts) checks each
