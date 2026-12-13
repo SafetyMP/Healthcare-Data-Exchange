@@ -120,3 +120,34 @@ for (const width of [1280, 390]) {
     expect(apiRequests).toEqual([]);
   });
 }
+
+for (const width of [390, 1280]) {
+  test(`operator distinguishes misleading denials from a permitted read at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("./#operator/c");
+    await activateByKeyboard(page, page.getByRole("button", { name: "Review shift file C" }));
+    await activateByKeyboard(page, page.getByText("Inspect the receiver record · File C"));
+    await activateByKeyboard(page, page.getByRole("button", { name: "Confirm denial" }));
+    const checks = page.getByRole("list", { name: "Evidence review" });
+    await expect(checks).toContainText("No later than the withdrawal");
+    await expect(checks).toContainText("Different or missing team");
+    await expect(checks).toContainText("No consent-specific denial");
+    await expect(page.getByText("Recommended action · Request verification")).toBeVisible();
+    await activateByKeyboard(page, page.getByRole("link", { name: "Try File D" }));
+    await expect(checks).toHaveCount(0);
+    const flag = page.getByRole("button", { name: "Flag a permitted read" });
+    await expect(flag).toBeDisabled();
+    await activateByKeyboard(page, page.getByText("Inspect the receiver record · File D"));
+    await activateByKeyboard(page, flag);
+    await expect(checks).toContainText("09:04 UTC · Access indicated");
+    await expect(checks).toContainText("09:08 UTC · Consent denial");
+    await expect(page.getByText("Recommended action · Flag a permitted read")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await activateByKeyboard(page, page.getByRole("link", { name: "Trace this decision" }));
+    await activateByKeyboard(page, page.getByRole("link", { name: "Gateway check" }));
+    await page.reload();
+    await expect(page.getByText(/The 09:08 denial does not undo/)).toBeVisible();
+    await expect(page.getByText(/HTTP 200 · allowed/)).toBeVisible();
+  });
+}

@@ -51,3 +51,8 @@
   .records > div { grid-template-columns: 1fr; gap: .2rem; }
   .mast { flex-wrap: wrap; gap: .3rem 1rem; }
 }
+.response { margin-top: .75rem; border-top: 1px solid #b0c9c8; padding-top: .75rem; }
+.response p + p { margin-top: .15rem; }
+.action { margin-top: .85rem; font-weight: 650; color: #154e4a; }
+.findings { margin-top: .65rem; padding-left: 1rem; border-left: 3px solid #417870; }
+.findings li + li { margin-top: .35rem; }
