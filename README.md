@@ -29,6 +29,7 @@ after a withdrawal.
 
 | Decision | Try it | Read the evidence |
 | --- | --- | --- |
+| What still needs attention before the roster meeting? | [Brief the next shift](https://safetymp.github.io/Healthcare-Data-Exchange/#shift-handoff) | [One gateway and two earlier copies](web/README.md#brief-the-next-shift) |
 | Which fields can the steward release? | [Compare the requested fields, identifiers only and a hold](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request) | [Field comparison](docs/exchange-operations.md#inspect-the-same-request) |
 | After a withdrawal, what did recipients do with earlier copies? | [Review the replies](https://safetymp.github.io/Healthcare-Data-Exchange/#recipient-followup) | [Recipient handoff](docs/RECIPIENT-FOLLOWUP.md) |
 | Did a read get through before the denial? | [Review four shift files](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) | [Operator guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide) |
