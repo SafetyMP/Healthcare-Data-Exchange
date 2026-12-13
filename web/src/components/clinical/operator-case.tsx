@@ -50,11 +50,16 @@ function CaseDesk({ route }: { route: OperatorRoute }) {
     window.location.hash = operatorHref({ ...route, choice });
   }
   return <>
-    <section className={styles.opening} aria-labelledby="operator-title">
-      <div><p className={styles.kicker}>Exchange operations · Synthetic case</p>
+    <section className={styles.opening} aria-labelledby="operator-title" data-case-opening="policy">
+      <div><p className={styles.kicker}>Gateway operator · Synthetic case</p>
         <h1 id="operator-title" tabIndex={-1}>What can we tell Anna?</h1>
-        <p>Anna Mueller has withdrawn permission for the visiting study team to read her European record for research. The exchange’s data steward has entered her choice. The team could request the same record again at its next roster review.</p>
-        <p>The privacy officer needs an answer for Anna. You operate the gateway, the service that decides whether a request may reach the record. Can the officer say that Anna’s withdrawal has taken effect there?</p>
+        <p>At 09:00 Anna Mueller withdrew permission for a study team to read her European record. You run the gateway that checks each request.</p>
+        <p>The privacy officer needs an answer before the next roster review. A published rule alone could give Anna false reassurance. Can you confirm a denial at your gateway, or do you need another check?</p>
+        <button type="button" className={styles.reviewFile} onClick={() => {
+          const heading = document.getElementById("shift-file");
+          heading?.focus({ preventScroll: true });
+          heading?.scrollIntoView({ block: "start" });
+        }}>Review shift file {route.packet.toUpperCase()}</button>
       </div><DistributionMap />
     </section>
     <section className={styles.stakes} aria-label="What is at stake">
@@ -63,7 +68,7 @@ function CaseDesk({ route }: { route: OperatorRoute }) {
     </section>
     <section className={styles.paper} aria-labelledby="shift-file">
       <p className={styles.kicker}>Operator’s shift file · 09:10 UTC</p>
-      <h2 id="shift-file">What has reached the receiver?</h2>
+      <h2 id="shift-file" tabIndex={-1}>What has reached the receiver?</h2>
       <p>Both files replay the same handoff up to 09:10. Only the evidence returned by the European gateway changes.</p>
       <nav ref={files} aria-label="Select evidence file" className={styles.files}>
         {(["a", "b"] as const).map(packet => <a key={packet} aria-current={route.packet === packet ? "true" : undefined}

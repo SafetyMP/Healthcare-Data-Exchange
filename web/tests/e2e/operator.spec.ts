@@ -50,6 +50,11 @@ for (const width of [1280, 390]) {
     const conclusion = page.getByRole("heading", { name: "Report to the privacy officer", exact: true });
     const hint = page.getByText("What should I look for?", { exact: true });
     await expect(heading).toBeVisible();
+    const review = page.getByRole("button", { name: "Review shift file A" });
+    await expect(review).toBeInViewport({ ratio: 1 });
+    await activateByKeyboard(page, review);
+    await expect(page.locator("#shift-file")).toBeFocused();
+    await expect(page.getByText("Inspect the receiver record · File A", { exact: true })).toBeInViewport();
     await expect(conclusion).toHaveCount(0);
     await activateByKeyboard(page, hint);
 

@@ -1,9 +1,15 @@
 # Healthcare Data Exchange
 
-Healthcare Data Exchange is a synthetic exercise in deciding which patient
-fields a study team can receive. Start with Anna’s roster entry. The coordinator
-has her ID and needs a birth date to check an age requirement. As the data
-steward, compare what the team requested with what consent and policy allow.
+**Can the study team finish screening Anna?** The coordinator has Anna’s
+record ID but needs her birth date to check the age requirement. A delay
+leaves her roster entry open. Sending the full chart would expose unrelated
+details.
+
+You’re the data steward at a health information exchange that handles requests
+between organizations. In this fictional case, check the team’s purpose and
+Anna’s consent. Choose which fields to prepare or hold the request. Then
+[follow up on earlier copies](https://safetymp.github.io/Healthcare-Data-Exchange/#recipient-followup)
+after a withdrawal.
 
 **[Open the disclosure desk](https://safetymp.github.io/Healthcare-Data-Exchange/)** ·
 [Run locally](#run-the-browser-demo-locally) ·

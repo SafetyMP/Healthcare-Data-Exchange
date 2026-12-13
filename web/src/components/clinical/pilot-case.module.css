@@ -200,4 +200,8 @@
 .readAlongBody button:disabled { opacity: .55; }
 .compareActions { display: flex; flex-wrap: wrap; gap: .5rem; }
 
-.followupLink a { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .8rem; border-radius: .3rem; background: var(--primary); color: var(--primary-foreground); font-weight: 650; }
+.openingActions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; margin-top: 1rem; }
+.openingActions button, .openingActions a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; }
+.openingActions button { padding: .45rem .8rem; border-radius: .3rem; background: var(--primary); color: var(--primary-foreground); }
+.openingActions a { color: var(--primary); text-decoration: underline; text-underline-offset: .2em; }
+.story { scroll-margin-top: .6rem; }
