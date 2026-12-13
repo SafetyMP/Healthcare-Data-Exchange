@@ -19,6 +19,21 @@ async function checkResearch(page: Page, allowed: boolean) {
 }
 
 test.describe("Static synthetic demo", () => {
+  test("a phone reviewer can reach the request from the brief without choosing an outcome", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("./");
+    const review = page.getByRole("button", { name: "Review request DX-105" });
+    await expect(review).toBeInViewport({ ratio: 1 });
+    await review.press("Enter");
+    await expect(page.locator("#request-record")).toBeFocused();
+    const prepare = page.getByRole("button", { name: "Prepare requested fields", exact: true });
+    await expect(prepare).toBeInViewport();
+    await expect(prepare).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByText(/\d+ fields prepared/)).toHaveCount(0);
+    await page.getByRole("radio", { name: "US treatment" }).check();
+    await expect(page.getByRole("button", { name: "Review request DX-106" })).toBeVisible();
+  });
+
   test("a first-time reviewer follows the treatment evidence and compares two different empty packets", async ({ page }) => {
     await page.goto("./#research-request/treatment/granted/plan-hold");
     await expect(page.getByRole("heading", { name: "Two teams checking one intake record" })).toBeVisible();

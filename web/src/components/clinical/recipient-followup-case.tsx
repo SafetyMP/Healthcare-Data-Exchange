@@ -89,10 +89,10 @@ export function RecipientFollowupCase() {
   </ul>;
 
   return <section id="recipient-followup" className={styles.section} aria-labelledby="recipient-followup-title">
-    <header>
+    <header data-case-opening="recipient">
       <p className={styles.kicker}>You are the exchange steward · Synthetic case</p>
       <h1 id="recipient-followup-title" ref={title} tabIndex={-1}>Who still owes a reply after withdrawal?</h1>
-      <p>Anna withdrew research permission. The gateway denied a new request, but two research teams already received copies. Before the next cohort review, the privacy lead needs to know which team still owes a response.</p>
+      <p>Anna withdrew research permission. The gateway blocked a new request, but two teams already had copies. Closing the case too soon could leave a copy in use. Read both replies and tell the privacy lead where to follow up before the next study review.</p>
     </header>
     <div className={styles.desk}>
       <ol className={styles.progress} aria-label="Follow-up steps">

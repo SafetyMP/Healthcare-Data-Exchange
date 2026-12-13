@@ -28,20 +28,20 @@ const purposeLabels: Record<DemoPurpose, string> = {
 const introductions = {
   research: {
     title: "One open row on the study roster", team: "Visiting study coordinator",
-    need: "Anna Mueller’s row on a study roster has a record ID. The coordinator needs her birth date to check an age requirement before the next screening review. Anna’s record is held in Europe.",
-    cost: "Without the date, the row stays open and both teams have to revisit it. Copying every field could disclose details the coordinator never asked for.",
+    need: "The study coordinator has Anna Mueller’s record ID but needs her birth date to check the age requirement before the next screening review.",
+    cost: "Waiting leaves Anna’s row open. Sending her full chart would expose unrelated details.",
     task: "Reviews the age requirement. The study team decides whether Anna is eligible.",
   },
   treatment: {
     title: "Two teams checking one intake record", team: "US home care team",
-    need: "A US care team is checking whether its intake record matches Anna Mueller’s European patient record. It asks for basic details such as her name and birth date before relying on the match.",
-    cost: "If the desk cannot prepare the information, the care team must find another way to confirm the match. A mistaken match could attach the information to the wrong chart.",
+    need: "A US care team wants Anna Mueller’s name, birth date and other details to match an intake form to her European record.",
+    cost: "A wrong match could put information in another person’s chart. A hold means finding another way to check.",
     task: "Checks whether the two records belong to the same person.",
   },
   derivative: {
     title: "A name missing from a second list", team: "US clinician team",
-    need: "A US clinician wants to reuse information collected during care to check a separate list. This is called secondary use. The clinician asks for an extract, a copy containing just Anna Mueller’s record ID, its type and her name.",
-    cost: "The name would help the clinician check a match. Including it also reveals who the record describes. The steward needs to review the request before preparing the extract.",
+    need: "A US clinician wants to reuse Anna Mueller’s care record to check a separate list. This is called secondary use.",
+    cost: "The clinician wants an ID, record type and name. A name helps match the list but reveals whose record it is.",
     task: "Tries to match an extract to a named list for a secondary use.",
   },
 };
@@ -109,12 +109,19 @@ function DisclosureCase({ hash }: { hash: string }) {
         <a href="#operator">Exchange operator case</a></nav></header>
     <div className={styles.caseBody}>
       <div hidden={route.technical}>
-        <header className={styles.opening}>
-          <div><p className={styles.kicker}>{purposeLabels[scenario.purpose]} · Synthetic case</p>
+        <header className={styles.opening} data-case-opening="exchange">
+          <div><p className={styles.kicker}>Exchange data steward · {purposeLabels[scenario.purpose]} · Synthetic case</p>
             <h1>{intro.title}</h1>
-            <p>A health information exchange lets one organization request information held by another. Here you’re the data steward, the person who reviews what the receiving team needs and what can be shared.</p>
             <p>{intro.need} {intro.cost}</p>
-            <p className={styles.followupLink}><a href="#recipient-followup">Review the copies already sent</a></p>
+            <p>You review requests between organizations. Check Anna’s consent and the team’s purpose. Which fields would you prepare, if any?</p>
+            <div className={styles.openingActions}>
+              <button type="button" onClick={() => {
+                const record = document.getElementById("request-record");
+                record?.focus({ preventScroll: true });
+                record?.scrollIntoView({ block: "start" });
+              }}>Review request {scenario.id}</button>
+              <a href="#recipient-followup">Review the copies already sent</a>
+            </div>
           </div>
           <figure className={styles.handoffMap}><figcaption>How the request changes hands</figcaption><ol>
             <li><FileText aria-hidden="true"/><div><strong>European record holder</strong><span>Keeps Anna’s record. Its gateway is the service that checks incoming requests.</span></div></li>
@@ -240,7 +247,7 @@ function ResearchRequest({ selection, consent, plan, onChange, evidenceHref }: {
     <fieldset className={styles.selector}><legend>Open a request file</legend><div className={styles.options}>
       {comparisons.map((item, index) => <label key={item.id}><input type="radio" name="request-scenario" checked={index === selection} onChange={() => onChange(index)}/>{item.label}</label>)}
     </div></fieldset>
-    <div className={styles.story}><p className={styles.recordId}>{scenario.id} · Synthetic record {patient.id}</p><h2>{patient.name}</h2>
+    <div id="request-record" tabIndex={-1} className={styles.story}><p className={styles.recordId}>{scenario.id} · Synthetic record {patient.id}</p><h2>{patient.name}</h2>
       <p>{scenario.detail}</p>
       <dl className={styles.facts}>
         <div><dt>Record holder</dt><dd>{patient.organization} ({patient.region})</dd></div>

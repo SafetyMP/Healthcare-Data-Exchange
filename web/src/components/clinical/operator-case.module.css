@@ -12,6 +12,8 @@
 .opening .kicker { color: #b4dfdc; }
 .opening h1 { font: 540 clamp(2.5rem, 4.7vw, 4.3rem)/1.02 Georgia, serif; margin: .7rem 0 1rem; }
 .opening p + p, .paper p + p, .optional p, .receipt p { margin-top: .65rem; }
+.reviewFile { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; padding: .5rem .9rem; background: #c3e9e4; color: #183747; border-radius: .32rem; font-weight: 650; }
+.paper h2 { scroll-margin-top: 1rem; }
 .map { padding: 1.1rem 1.2rem; border: 1px solid #637d84; border-radius: .4rem; background: #214251; }
 .map figcaption { color: #c3e9e4; font-size: 1.05rem; }
 .map > div { display: grid; grid-template-columns: 1.6rem 1fr; gap: .7rem; margin-top: .8rem; align-items: start; }
