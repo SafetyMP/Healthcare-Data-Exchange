@@ -7,7 +7,7 @@ x-service-security: &service-security
 services:
   postgres-eu:
     networks: [eu-db]
-    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
     environment:
       POSTGRES_DB: hapi
       POSTGRES_USER: admin
@@ -44,7 +44,7 @@ services:
 
   postgres-us:
     networks: [us-db]
-    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
     environment:
       POSTGRES_DB: hapi
       POSTGRES_USER: admin
@@ -82,7 +82,7 @@ services:
   # --- OPAL: dynamic policy + consent data sync (ADR 0007) ---
   broadcast_channel:
     networks: [broadcast-db]
-    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
+    image: postgres:19-alpine@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: postgres
