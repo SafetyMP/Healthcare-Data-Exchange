@@ -4,7 +4,7 @@
 
 The public case follows a study coordinator’s request for Anna Mueller’s record. The steward compares purpose-specific consent and field decisions. The exchange operations director compares pilot cost and capacity. The compact technical view keeps the selected request, consent trial and implementation stage in its link.
 
-The operator case asks what the privacy officer can say after Anna withdraws research permission. Compare two receiver files for the same request. Follow the selected file and decision into the technical guide, then return or reload its link to resume. All receiver evidence is synthetic. [Operator case](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Operator guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide)
+The operator case asks what the privacy officer can say after Anna withdraws research permission. Compare four receiver files for the same request. Follow the selected file and decision into the technical guide, then return or reload its link to resume. All receiver evidence is synthetic. [Operator case](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Operator guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide)
 
 The existing stack is **Next.js 16.4.6, React, TypeScript, and Tailwind CSS**. Use
 **Node.js 22** and **npm 10.9.2–10.x**, matching [package.json](package.json).
@@ -34,6 +34,31 @@ tab. **Reset tab demo** restores starting preferences and clears activity and gu
 progress. If storage is unavailable, state lasts only until reload. Do not enter
 real patient data. These fixture decisions are not evidence that OPA, OPAL, HAPI,
 or a clinical AI model ran.
+
+## Review a gateway shift
+
+The [operator model](src/components/clinical/operator-model.ts) checks each
+fictional observation against the request. It uses whole minutes on one UTC day,
+strictly after withdrawal and through the shift cutoff. A record must match the
+gateway, team, patient and purpose. A matching 200 response or positive field
+count calls for escalation, even if a later read was denied. Otherwise, only
+a matching 403 with reason `consent_required` and zero returned fields supports
+reporting that specific denial. Ask for verification when neither is available.
+
+| File | Evidence | Handoff |
+| --- | --- | --- |
+| [A](https://safetymp.github.io/Healthcare-Data-Exchange/#operator/a) | Source update only | Request verification |
+| [B](https://safetymp.github.io/Healthcare-Data-Exchange/#operator/b) | Matching denial | Report the 09:08 observation |
+| [C](https://safetymp.github.io/Healthcare-Data-Exchange/#operator/c) | Three 403s with a stale time, another team or a different reason | Request verification |
+| [D](https://safetymp.github.io/Healthcare-Data-Exchange/#operator/d) | Earlier access and a later denial | Flag the earlier response for review |
+
+[OPAL](https://docs.opal.ac/overview/architecture/) distributes policy and data.
+[OPA decision logs](https://www.openpolicyagent.org/docs/management-decision-logs)
+can identify a bundle revision. These shift files contain simulated responses.
+They cannot establish which consent version reached an evaluator, predict a
+future decision or explain what a recipient did with previously returned fields.
+Use `npm run test:unit` to exercise time boundaries, scope mismatches and
+conflicting evidence in both orders.
 
 ## Mode and path configuration
 

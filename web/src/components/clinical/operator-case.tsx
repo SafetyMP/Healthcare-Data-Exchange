@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Database, GitBranch, Network } from "lucide-react";
 import { OperatorGuide } from "./operator-guide";
-import { operatorHref, operatorResult, type OperatorRoute } from "./operator-model";
+import { clock, decisions, observations, operatorFiles, operatorHref, operatorResult, type OperatorRoute } from "./operator-model";
 import styles from "./operator-case.module.css";
 
 function DistributionMap() {
@@ -45,6 +45,8 @@ function CaseDesk({ route }: { route: OperatorRoute }) {
       files.current?.querySelector<HTMLAnchorElement>('[aria-current="true"]')?.focus();
     }
   }, [route.packet]);
+  const rows = observations[route.packet];
+  const next = operatorFiles[(operatorFiles.indexOf(route.packet) + 1) % operatorFiles.length];
   const result = route.choice && operatorResult(route.packet, route.choice);
   function decide(choice: NonNullable<OperatorRoute["choice"]>) {
     window.location.hash = operatorHref({ ...route, choice });
@@ -54,7 +56,7 @@ function CaseDesk({ route }: { route: OperatorRoute }) {
       <div><p className={styles.kicker}>Gateway operator · Synthetic case</p>
         <h1 id="operator-title" tabIndex={-1}>What can we tell Anna?</h1>
         <p>At 09:00 Anna Mueller withdrew permission for a study team to read her European record. You run the gateway that checks each request.</p>
-        <p>The privacy officer needs an answer before the next roster review. A published rule alone could give Anna false reassurance. Can you confirm a denial at your gateway, or do you need another check?</p>
+        <p>The privacy officer needs an answer before the next roster review. A published rule alone could give Anna false reassurance. Can you confirm a denial, or did a read get through?</p>
         <button type="button" className={styles.reviewFile} onClick={() => {
           const heading = document.getElementById("shift-file");
           heading?.focus({ preventScroll: true });
@@ -69,36 +71,44 @@ function CaseDesk({ route }: { route: OperatorRoute }) {
     <section className={styles.paper} aria-labelledby="shift-file">
       <p className={styles.kicker}>Operator’s shift file · 09:10 UTC</p>
       <h2 id="shift-file" tabIndex={-1}>What has reached the receiver?</h2>
-      <p>Both files replay the same handoff up to 09:10. Only the evidence returned by the European gateway changes.</p>
+      <p>Compare four versions of the same shift. Only the attached responses change. Check every read after 09:00 through 09:10 UTC.</p>
       <nav ref={files} aria-label="Select evidence file" className={styles.files}>
-        {(["a", "b"] as const).map(packet => <a key={packet} aria-current={route.packet === packet ? "true" : undefined}
+        {operatorFiles.map(packet => <a key={packet} aria-current={route.packet === packet ? "true" : undefined}
           href={operatorHref({ ...route, packet, choice: packet === route.packet ? route.choice : null })}>File {packet.toUpperCase()}</a>)}
       </nav>
       <dl className={styles.records}>
         <div><dt>Request under review</dt><dd>EU visiting research team · Anna Mueller (<code>patient-eu-001</code>) · research read at the European record gateway.</dd></div>
         <div><dt>09:00 · Consent service</dt><dd>Steward recorded “research withdrawn.” The service recorded acceptance of its request to publish the update.</dd></div>
-        <div><dt>Rule publication</dt><dd>Both files use the July 19 published research policy. Its recorded bundle fingerprint begins <code>69ef166e</code>.</dd></div>
+        <div><dt>Rule publication</dt><dd>All files use the July 19 published research policy. Its recorded bundle fingerprint begins <code>69ef166e</code>.</dd></div>
       </dl>
       <details key={route.packet} className={styles.receipt} open={route.choice ? true : undefined}
         onToggle={event => { if (event.currentTarget.open) setInspectedPacket(route.packet); }}>
         <summary>Inspect the receiver record · File {route.packet.toUpperCase()}</summary>
-        {route.packet === "a" ? <p>The shift file contains the source update and publication record above. No matching gateway check is attached for the period after 09:00.</p>
-          : <><p><strong>09:08 UTC · European record gateway</strong></p>
-            <p>EU visiting study team · <code>patient-eu-001</code> · research read. Gateway response <strong>403</strong> (access denied), reason <code>consent_required</code>. No patient fields returned.</p></>}
+        {!rows.length && <p>The shift file contains the source update and publication record above. No matching gateway check is attached for the period after 09:00.</p>}
+        {rows.map(row => <div className={styles.response} key={row.at}>
+          <strong>{clock(row.at)} UTC · {row.gateway}</strong>
+          <p>{row.team} · <code>{row.patient}</code> · {row.purpose} read</p>
+          <p>HTTP {row.status} · <code>{row.reason}</code> · {row.fields} fields returned</p>
+        </div>)}
         <small>Illustrative evidence in a browser exercise.</small>
       </details>
       <details className={styles.help}><summary>What should I look for?</summary><p>Who produced each record? Look for an observation made after the withdrawal at the gateway that will answer the next request. Check that it names the same team, patient and purpose, and explains the access decision.</p></details>
       <fieldset className={styles.decision} disabled={!read}>
-        <legend>Can you confirm that this gateway will deny the next matching research request?</legend>
-        <p>Assume the same inputs at this gateway. Choose what you would report to the privacy officer.{!read && " Inspect the receiver record first."}</p>
-        <button type="button" aria-pressed={route.choice === "confirm"} onClick={() => decide("confirm")}>Confirm denial</button>
-        <button type="button" aria-pressed={route.choice === "verify"} onClick={() => decide("verify")}>Request verification</button>
+        <legend>What does the file support?</legend>
+        <p>Report what happened at this gateway. Flag any matching permitted read, even if another check denied access.{!read && " Inspect the receiver record first."}</p>
+        <button type="button" aria-pressed={route.choice === "confirm"} onClick={() => decide("confirm")}>{decisions.confirm}</button>
+        <button type="button" aria-pressed={route.choice === "verify"} onClick={() => decide("verify")}>{decisions.verify}</button>
+        <button type="button" aria-pressed={route.choice === "escalate"} onClick={() => decide("escalate")}>{decisions.escalate}</button>
       </fieldset>
       <div aria-live="polite">{result && <section className={styles.answer} aria-labelledby="report">
         <h3 id="report">Report to the privacy officer</h3>
         <p>{result.report}</p>
+        <p className={styles.action}>Recommended action · {decisions[result.action]}</p>
+        {result.checks.length > 0 && <ul className={styles.findings} aria-label="Evidence review">
+          {result.checks.map(check => <li key={check.at}><strong>{clock(check.at)} UTC</strong> · {check.finding}</li>)}
+        </ul>}
         <dl className={styles.records}><div><dt>Still unknown</dt><dd>{result.unknown}</dd></div><div><dt>Next owner</dt><dd>{result.owner}</dd></div></dl>
-        <p><a href={operatorHref({ ...route, packet: route.packet === "a" ? "b" : "a", choice: null })}>Try the other receiver file</a> with the same withdrawal and rule.</p>
+        <p><a href={operatorHref({ ...route, packet: next, choice: null })}>Try File {next.toUpperCase()}</a> with the same withdrawal and rule.</p>
       </section>}</div>
       <a className={styles.guideLink} href={operatorHref({ ...route, guide: true })}><BookOpen size={18} aria-hidden="true" />Trace this decision</a>
     </section>

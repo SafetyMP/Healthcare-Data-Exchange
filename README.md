@@ -31,8 +31,13 @@ after a withdrawal.
 | --- | --- | --- |
 | Which fields can the steward release? | [Compare the requested fields, identifiers only and a hold](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request) | [Field comparison](docs/exchange-operations.md#inspect-the-same-request) |
 | After a withdrawal, what did recipients do with earlier copies? | [Review the replies](https://safetymp.github.io/Healthcare-Data-Exchange/#recipient-followup) | [Recipient handoff](docs/RECIPIENT-FOLLOWUP.md) |
-| Has one gateway refused the next matching read? | [Compare two receiver records](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) | [Operator guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide) |
+| Did a read get through before the denial? | [Review four shift files](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) | [Operator guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide) |
 | Would a pilot justify the review effort? | [Change the worksheet assumptions](https://safetymp.github.io/Healthcare-Data-Exchange/#pilot-costs) | [Evaluation plan and sources](docs/exchange-operations.md#evaluate-the-desk) |
+
+In [File D](https://safetymp.github.io/Healthcare-Data-Exchange/#operator/d),
+a gateway returned three fields at 09:04 and denied a read at 09:08. Choose
+what to tell the privacy officer. Check which observations support your answer
+and who should follow up. [How the evidence is checked](web/README.md#review-a-gateway-shift)
 
 ## Two execution modes
 

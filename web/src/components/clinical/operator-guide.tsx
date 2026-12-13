@@ -1,7 +1,7 @@
 "use client";
 
 import { PublicationCheck } from "./case-evidence";
-import { operatorHref, operatorResult, type OperatorRoute } from "./operator-model";
+import { clock, decisions, observations, operatorHref, operatorResult, type OperatorRoute } from "./operator-model";
 import common from "./pilot-case.module.css";
 import guide from "./case-evidence.module.css";
 
@@ -21,8 +21,9 @@ const stages = [
 export function OperatorGuide({ route }: { route: OperatorRoute }) {
   const active = stages.find(([key]) => key === route.stage) ?? stages[0];
   const result = route.choice && operatorResult(route.packet, route.choice);
-  const decision = route.choice === "confirm" ? "Confirm denial" : route.choice === "verify" ? "Request verification" : "Decision open";
-  const file = route.packet === "a" ? "File A" : "File B";
+  const decision = route.choice ? decisions[route.choice] : "Decision open";
+  const file = `File ${route.packet.toUpperCase()}`;
+  const rows = observations[route.packet];
 
   return <article className={common.technicalGuide + " " + guide.guide}>
     <a href={operatorHref({ ...route, guide: false })}>Return to the operator case</a>
@@ -45,7 +46,7 @@ export function OperatorGuide({ route }: { route: OperatorRoute }) {
       <h2 id="operator-stage-title">{active[2]}</h2>
       {route.stage === "rule" && <>
         <p>Healthcare Data Exchange owns the access rule. Its published research rule asks Open Policy Agent (OPA), the rule evaluator, to check the research consent flag for the patient named in the request. The gateway also checks who is asking and where the record is held.</p>
-        <p className={guide.observation}>For this request the rule looks up the research flag for <code>patient-eu-001</code>. Both files use the same rule and requester.</p>
+        <p className={guide.observation}>For this request the rule looks up the research flag for <code>patient-eu-001</code>. The target request stays fixed. Check each reply against it.</p>
         <p><a href={publishedRule + "#L42-L51"}>Published research consent rule</a> · <a href={implementation + "services/gateway/internal/handlers/handlers.go#L95-L119"}>Verified gateway caller</a></p>
       </>}
       {route.stage === "mirror" && <>
@@ -62,9 +63,8 @@ export function OperatorGuide({ route }: { route: OperatorRoute }) {
       {route.stage === "gateway" && <>
         <p>The connected gateway passes the verified caller, subject and purpose to OPA. On a denial it records the reason and returns HTTP 403 before reading the patient resource.</p>
         <p className={guide.observation}><strong>{file} · European record gateway.</strong>{" "}
-          {route.packet === "a"
-            ? "At the 09:10 UTC cutoff, no gateway return is attached for this research request."
-            : "At 09:08 UTC the simulated matching read returned HTTP 403 with reason consent_required and zero patient fields."}</p>
+          {!rows.length && "At the 09:10 UTC cutoff, no gateway return is attached for this research request."}
+          {rows.map(row => <span key={row.at}><br />{clock(row.at)} UTC · {row.team} · {row.patient} · {row.purpose} · HTTP {row.status} · {row.reason} · {row.fields} fields</span>)}</p>
         {result ? <>
           <p><strong>Report to the privacy officer.</strong> {result.report}</p>
           <p><strong>Still unknown.</strong> {result.unknown}</p>
