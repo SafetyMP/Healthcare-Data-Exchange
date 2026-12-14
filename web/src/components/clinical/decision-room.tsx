@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowRight, Check, CircleDashed, ClipboardList, FileSearch, Minus, RadioTower, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { previewPatient } from "@/lib/demo";
 import { caseLink, projectPacket, requestedFields, type PacketPlan } from "./case-evidence";
 import { assessObservations, clock, decisions, observations, operatorResult, shift } from "./operator-model";
+import { briefAt, handoffTimes, type HandoffTime } from "./shift-handoff";
 import styles from "./decision-room.module.css";
 
 const queue = [
@@ -46,11 +47,11 @@ function Masthead({ operator = false }: { operator?: boolean }) {
     <div className={styles.intro}>
       <div>
         <p className={styles.label}>Fictional case / {operator ? "Privacy lead" : "Exchange director"}</p>
-        <h1 ref={heading} tabIndex={-1}>{operator ? "Was Anna’s record still accessible?" : "Three teams need Anna’s record."}</h1>
+        <h1 ref={heading} tabIndex={-1}>{operator ? "Did the change reach every team?" : "Make consent travel with the record."}</h1>
       </div>
       <p>{operator
-        ? "At 09:00 Anna withdrew permission for the study team to see her record. Decide whether to investigate. If you close the case based on the last refusal alone, you might miss an earlier release."
-        : "Your organization shares patient records between health teams in Europe and the US. Anna initially agreed to three uses. Making every team wait delays a study. Sharing everything would break a rule protecting her name."}</p>
+        ? "Anna withdrew research permission at 09:00. A checkbox tells you what she chose. Before closing her case, check what the records service actually shared and what each study office did with earlier copies."
+        : "Three teams need Anna’s record. Holding everything delays a study. Forwarding the full record exposes her name. You can replace that all-or-nothing choice by checking Anna’s permission and the rules for each team’s purpose."}</p>
     </div>
   </>;
 }
@@ -61,9 +62,27 @@ const plans = [
   ["identifiers", "Leave out Anna’s name"],
 ] as const;
 
-export function DisclosureQueue() {
+// These decisions belong to the business exercise, separate from session consent.
+export function useDecisionRoom() {
   const [choice, setChoice] = useState<PacketPlan>("hold");
   const [withdrawn, setWithdrawn] = useState(false);
+  const [minutes, setMinutes] = useState(2);
+  const [complete, setComplete] = useState(false);
+  const [reply, setReply] = useState<Reply | null>(null);
+  const [cutoff, setCutoff] = useState<HandoffTime>(543);
+  return {
+    sharing: { choice, setChoice, withdrawn, setWithdrawn, minutes, setMinutes },
+    review: { complete, setComplete, reply, setReply, cutoff, setCutoff },
+  };
+}
+
+export function DisclosureQueue({ choice, setChoice, withdrawn, setWithdrawn, minutes, setMinutes }: ReturnType<typeof useDecisionRoom>["sharing"]) {
+  const monthlyReviews = 300;
+  const hourlyRate = 60;
+  const pilotCost = 14400;
+  const hours = monthlyReviews * 12 * minutes / 60;
+  const capacity = hours * hourlyRate;
+  const money = (amount: number) => "$" + amount.toLocaleString("en-US");
   const rows = queue.map(item => {
     const plan = choice === "identifiers" && item.purpose !== "derivative" ? "requested" : choice;
     return reviewRequest(item, plan, item.purpose !== "research" || !withdrawn);
@@ -84,7 +103,8 @@ export function DisclosureQueue() {
         <div className={styles.strip} role="status" aria-atomic>
           <strong>{ready} of 3 tasks supported</strong>
           <span>{total} details prepared · {held} {held === 1 ? "request" : "requests"} on hold</span>
-          <p>{choice === "hold" ? "Even the study team must wait. Check each request to see which work can proceed." :
+          <p>{choice === "hold" ? (withdrawn ? "Research must wait. Review the other requests separately so Anna’s change applies only where she intended." :
+              "Anna initially agreed to all three uses. Your team still needs to check which details it can share across borders.") :
             withdrawn ? "The study team can no longer check Anna’s age. Her other permissions still apply." :
             "The study team can check Anna’s age. Regional rules still block the US care team’s request."}
             {choice === "identifiers" ? " The US clinician can compare record numbers but still needs Anna’s name to check the list." :
@@ -106,7 +126,7 @@ export function DisclosureQueue() {
             </div>
             <div>
               <strong>{row.outcome}</strong>
-              <a href={caseLink(row.purpose, row.granted, "fields", "selected", false, row.plan)}>Technical details<span className="sr-only"> for {row.team}</span> <ArrowRight aria-hidden size={15} /></a>
+              <span>{row.packet.length} of {row.requested.length} details ready</span>
             </div>
           </li>)}
         </ul>
@@ -115,12 +135,32 @@ export function DisclosureQueue() {
           <p>Try changing Anna’s permission for research alone. {withdrawn ? "The study team must wait." : "Anna currently allows research."} This exercise sends no records.</p>
         </div>
       </section>
-      <nav className={styles.more} aria-label="Further exercises">
-        <a href="#research-request/research">Review a single request</a>
-        <a href="#recipient-followup">Review the copies already sent</a>
-        <a href="#shift-handoff">Brief the next shift after withdrawal</a>
-        <a href="#pilot-costs">Estimate pilot costs</a>
-      </nav>
+      <div className={styles.nextStep}>
+        <p>What if Anna changes her mind after sharing begins? Follow one withdrawal across the exchange and two study offices.</p>
+        <a href="#operator">Investigate a withdrawal <ArrowRight size={16} aria-hidden /></a>
+      </div>
+      <details className={styles.followup}>
+        <summary>Would a pilot pay for itself?</summary>
+        <p>Suppose the exchange reviews {monthlyReviews} requests each month. A pilot costs {money(pilotCost)} in year one.
+          How much staff time would it need to free up if an hour of review costs {money(hourlyRate)}?</p>
+        <div role="group" aria-label="Time saved per request">
+          {[2, 4, 6].map(value => <button key={value} type="button" aria-pressed={minutes === value}
+            onClick={() => setMinutes(value)}>{value} minutes</button>)}
+        </div>
+        <p aria-live="polite"><strong>{hours} hours a year · {money(capacity)} of staff time</strong><br />
+          {capacity === pilotCost ? "That covers the pilot cost exactly." : capacity < pilotCost ?
+            "That leaves a " + money(pilotCost - capacity) + " shortfall." : "That exceeds the cost by " + money(capacity - pilotCost) + "."}
+          {" "}A shorter review frees time for other work. It only saves money if spending falls.</p>
+        <p>These are estimates. Before expanding, compare the same requests against a manual checklist and stop if any proposal includes a detail the rules forbid.</p>
+      </details>
+      <details className={styles.followup}>
+        <summary>Technical evidence</summary>
+        <p>Inspect each team’s request using the choices above.</p>
+        <nav className={styles.more} aria-label="Request evidence">
+          {rows.map(row => <a key={row.id} href={caseLink(row.purpose, row.granted, "fields", "selected", false, row.plan) + "/appendix"}>
+            Technical details for {row.team} <ArrowRight aria-hidden size={15} /></a>)}
+        </nav>
+      </details>
     </div>
   </div>;
 }
@@ -132,9 +172,8 @@ const replies: [Reply, string][] = [
   ["escalate", "Report that access was allowed"],
 ];
 
-export function IncidentTimeline() {
-  const [complete, setComplete] = useState(false);
-  const [reply, setReply] = useState<Reply | null>(null);
+export function IncidentTimeline({ complete, setComplete, reply, setReply, cutoff, setCutoff }: ReturnType<typeof useDecisionRoom>["review"]) {
+  const { copies } = briefAt(cutoff);
   const record = observations.d;
   const visible = complete ? record : record.slice(-1);
   const assessment = assessObservations(shift, visible);
@@ -156,12 +195,12 @@ export function IncidentTimeline() {
         </div>
         <p className={styles.scope}>Study team / Anna Mueller</p>
         <ol className={styles.timeline} aria-label="Event timeline">
-          <li><b>{clock(shift.withdrawn)}</b><strong>Permission withdrawn</strong><span>Anna’s choice recorded</span></li>
+          <li><b>{clock(shift.withdrawn)}</b><strong>Permission withdrawn</strong><span>Exchange records her choice</span></li>
           {!complete && <li className={styles.gap}><CircleDashed aria-hidden />
             <strong>Earlier requests hidden</strong><span>Only the latest check is visible</span></li>}
           {assessment.checks.map(check => <li key={check.at} data-kind={check.kind}>
             <b>{clock(check.at)}</b><strong>{check.kind === "access" ? "Access allowed" : check.kind === "denial" ? "Request denied" : "Needs review"}</strong>
-            <span>{check.kind === "denial" ? "The system refused access" : check.fields + " details released"}</span>
+            <span>{check.kind === "denial" ? "Records service refused access" : check.fields + " details released"}</span>
           </li>)}
           <li><b>{clock(shift.cutoff)}</b><strong>Briefing due</strong><span>Privacy team waiting</span></li>
         </ol>
@@ -174,8 +213,7 @@ export function IncidentTimeline() {
         <div className={styles.message} role="status" aria-atomic>
           {report && complete && report.access && report.denied ? <>
             <strong>{reply === report.action ? "Open an investigation" : "Report the earlier release"}</strong>
-            <p>At {clock(report.access.at)} the system released {report.access.fields} details from Anna’s record. The refusal at {clock(report.denied.at)} came too late to undo that release. Ask the study team how it handled the information and find out why access was still possible.</p>
-            <a href={`#operator-guide/d/${reply}/gateway`}>See technical evidence <ArrowRight size={16} aria-hidden /></a>
+            <p>At {clock(report.access.at)} the records service released {report.access.fields} details from Anna’s record. The refusal at {clock(report.denied.at)} came too late to undo that release. Have the service owner check which permission it used. Ask the study team what happened to the information. The timing alone cannot explain the gap.</p>
           </> : !complete && reply ? <>
             <strong>Keep the inquiry open</strong>
             <p>{reply === "verify" ? "Review the earlier requests before asking for another check." : reply === "confirm" ?
@@ -189,12 +227,45 @@ export function IncidentTimeline() {
           </> : <p><FileSearch size={21} aria-hidden />{complete ? "Compare the two requests. Refusing a later request cannot take back information already released." : "Anna changed her mind. Can you tell her that her information stayed private after 09:00?"}</p>}
         </div>
       </section>
-      <nav className={styles.more} aria-label="Additional operator exercises">
-        <a href="#operator/a">Compare four shift files</a>
-        <a href="#operator-guide/d/open/mirror">Inspect the published rule</a>
-        <a href="#shift-handoff">Follow the earlier copies</a>
-      </nav>
+      <details className={styles.followup}>
+        <summary>What about copies already sent?</summary>
+        <p>Two offices received copies before 09:00. Refusing new requests cannot tell you what happened to those copies.
+          Compare what each office reported at two points in the shift.</p>
+        <div role="group" aria-label="Replies received by">
+          {handoffTimes.map(time => <button type="button" key={time} aria-pressed={cutoff === time}
+            onClick={() => setCutoff(time)}>By {clock(time)}</button>)}
+        </div>
+        <ul aria-live="polite">
+          {copies.map(copy => <li key={copy.packet}><strong>{copy.recipient}</strong>
+            <p>{copy.next === "request-disposition" ? "The office received the notice. Ask what it did with its copy." :
+              copy.next === "review-retention" ? "The office says it stopped using the copy. Find out whether it kept it." :
+              "The office now gives conflicting answers. Ask its privacy lead to check with the analyst who reported continued use."}</p></li>)}
+        </ul>
+      </details>
+      <details className={styles.followup}>
+        <summary>Technical evidence</summary>
+        <p>These records cover the full shift, including the earlier responses.</p>
+        <nav className={styles.more} aria-label="Access evidence">
+          <a href={`#operator-guide/d/${complete && reply ? reply : "open"}/gateway/appendix`}>See technical evidence <ArrowRight size={16} aria-hidden /></a>
+          <a href={`#operator-guide/d/${complete && reply ? reply : "open"}/mirror/appendix`}>Inspect the published rule <ArrowRight size={16} aria-hidden /></a>
+        </nav>
+      </details>
       <p className={styles.note}>These events are fictional. A written rule tells you what should happen. The access history shows what the system actually did. You still need to find out how the study team used the information.</p>
     </div>
+  </div>;
+}
+
+export function EvidenceAppendix({ operator = false, children }: { operator?: boolean; children: ReactNode }) {
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    content.current?.querySelector("h1")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, []);
+  return <div className={operator ? styles.night : styles.paper}>
+    <div className={styles.return}>
+      <a href={operator ? "#operator" : "#disclosure"}>← Back to {operator ? "access review" : "sharing requests"}</a>
+      <span>Technical evidence</span>
+    </div>
+    <div className={styles.appendix} ref={content}>{children}</div>
   </div>;
 }

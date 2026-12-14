@@ -132,7 +132,7 @@ export function OperatorCasePage({ route }: { route: OperatorRoute }) {
     }
   }, [route.guide]);
   return <div ref={area} className={styles.shell}>
-    <header className={styles.mast}><span>Healthcare Data Exchange</span><a href="#research-request">Disclosure desk case</a></header>
+    <header className={styles.mast}><span>Healthcare Data Exchange</span><a href="#operator">Back to access review</a></header>
     <div className={styles.inner}>
       {route.guide ? <OperatorGuide route={route} /> : <CaseDesk route={route} />}
     </div>

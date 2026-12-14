@@ -18,7 +18,7 @@ const stages = [
   ["gateway", "Gateway check", "What did the gateway observe?"],
 ] as const;
 
-export function OperatorGuide({ route }: { route: OperatorRoute }) {
+export function OperatorGuide({ route, appendix = false }: { route: OperatorRoute; appendix?: boolean }) {
   const active = stages.find(([key]) => key === route.stage) ?? stages[0];
   const result = route.choice && operatorResult(route.packet, route.choice);
   const decision = route.choice ? decisions[route.choice] : "Decision open";
@@ -26,7 +26,7 @@ export function OperatorGuide({ route }: { route: OperatorRoute }) {
   const rows = observations[route.packet];
 
   return <article className={common.technicalGuide + " " + guide.guide}>
-    <a href={operatorHref({ ...route, guide: false })}>Return to the operator case</a>
+    {!appendix && <a href={operatorHref({ ...route, guide: false })}>Return to the operator case</a>}
     <header className={common.caseHeading}>
       <p className={common.kicker}>Exchange operations · Technical guide</p>
       <h1 tabIndex={-1} id="operator-guide-title">Trace the withdrawal</h1>
@@ -39,7 +39,7 @@ export function OperatorGuide({ route }: { route: OperatorRoute }) {
     </dl>
     <nav className={common.stageNav} aria-label="Technical stages">
       {stages.map(([stage, label]) => <a key={stage}
-        href={operatorHref({ ...route, guide: true, stage })}
+        href={operatorHref({ ...route, guide: true, stage }) + (appendix ? "/appendix" : "")}
         aria-current={route.stage === stage ? "step" : undefined}>{label}</a>)}
     </nav>
     <section className={common.stagePanel} aria-labelledby="operator-stage-title">
@@ -69,7 +69,7 @@ export function OperatorGuide({ route }: { route: OperatorRoute }) {
           <p><strong>Report to the privacy officer.</strong> {result.report}</p>
           <p><strong>Still unknown.</strong> {result.unknown}</p>
           <p><strong>Next owner.</strong> {result.owner}</p>
-        </> : <p>Return to the operator case to record a decision on this evidence.</p>}
+        </> : <p>Return to the access review to make a decision on this evidence.</p>}
         <p><a href={implementation + "services/gateway/internal/handlers/handlers.go#L130-L169"}>Gateway decision and response</a> · <a href={implementation + "scripts/demo.sh#L175-L189"}>Separate Compose probe with a different test patient</a></p>
       </>}
     </section>

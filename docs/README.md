@@ -4,15 +4,15 @@ Choose the question you need to answer. The public cases use fictional records a
 
 | Decision | Exercise | Evidence |
 | --- | --- | --- |
-| Which requests can proceed today? | [Review three requests together](https://safetymp.github.io/Healthcare-Data-Exchange/) | [How the queue counts completed tasks](exchange-operations.md#compare-three-requests) |
-| Can we close a withdrawal inquiry? | [Replay a gateway shift](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) | [What a response establishes](../web/README.md#review-a-gateway-shift) |
-| Would a pilot justify staff time? | [Change the assumptions](https://safetymp.github.io/Healthcare-Data-Exchange/#pilot-costs) | [Design a comparison](exchange-operations.md#evaluate-the-desk) |
+| Which requests can proceed today? | [Review three requests together](https://safetymp.github.io/Healthcare-Data-Exchange/) | [How the queue counts supported tasks](exchange-operations.md#compare-three-requests) |
+| Can we close a withdrawal inquiry? | [Review the whole shift](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) | [What a response establishes](../web/README.md#review-a-gateway-shift) |
+| Would a pilot justify staff time? | Open **Would a pilot pay for itself?** under [sharing requests](https://safetymp.github.io/Healthcare-Data-Exchange/) | [Design a comparison](exchange-operations.md#evaluate-the-desk) |
 
 ## Work with the exchange
 
 | Your task | Start here |
 | --- | --- |
-| Prepare a research packet | [Disclosure desk](exchange-operations.md) and [interactive field comparison](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/withheld/fields/selected) |
+| Prepare a research packet | [Disclosure desk](exchange-operations.md) and [interactive field comparison](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/granted/fields/selected/plan-requested/appendix) |
 | Handle a withdrawal | [Follow up on copies already sent](operations/RECIPIENT-FOLLOWUP.md) and [observe a new read](exchange-operations.md#observe-a-consent-mutation-at-one-running-receiver) |
 | Check what the implementation proves | [Browser projection and gateway disclosure](architecture/disclosure.md) and [verification commands](../README.md#verification-and-evidence) |
 | Develop the frontend | [Web setup, modes and tests](../web/README.md) and [contribution guide](../.github/CONTRIBUTING.md) |

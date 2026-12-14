@@ -2,9 +2,9 @@
 
 [**Open the live demo**](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Product scope](../docs/product-mandate.md) · [Repository guide](../README.md)
 
-The [disclosure queue](../docs/exchange-operations.md#compare-three-requests) compares three requests for Anna Mueller’s record and counts which tasks the proposed fields support. Choose **Review a single request** to open the detailed desk. The steward compares purpose-specific consent and field decisions. The exchange operations director compares pilot cost and capacity. The compact technical view keeps the selected request, consent trial and implementation stage in its link.
+The [exchange director](https://safetymp.github.io/Healthcare-Data-Exchange/) checks what three teams can use and tries a pilot budget. The [privacy lead](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) compares a recorded withdrawal with access history and two offices’ replies about earlier copies. Switching roles keeps each decision in memory until reload. The sharing and withdrawal examples are separate rehearsals.
 
-The operator case asks what the privacy officer can say after Anna withdraws research permission. Compare the latest response with the full shift, then choose **Compare four shift files** to review other responses for the same request. Follow the selected file and decision into the technical guide, then return or reload its link to resume. All receiver evidence is synthetic. [Operator case](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Operator guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide)
+Open **Technical evidence** below either case to inspect the underlying checks. The appendix link identifies a specific request or shift file. Use the **Back** link at the top to return in one step. Reloading an appendix preserves the linked evidence, while the business exercise starts afresh. [Sharing appendix](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/granted/fields/selected/plan-requested/appendix) · [Access appendix](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide/d/open/gateway/appendix)
 
 The existing stack is **Next.js 16.4.6, React, TypeScript, and Tailwind CSS**. Use
 **Node.js 22** and **npm 10.9.2–10.x**, matching [package.json](package.json).
@@ -26,7 +26,7 @@ NEXT_PUBLIC_DEMO_MODE=true npm run dev
 # http://localhost:3100/Healthcare-Data-Exchange/
 ```
 
-Choose **Inspect this request’s field evidence** in the case. Compare the opposite consent trial, filter a local packet, inspect endpoint uncertainty and compare the pinned mirror digest. Return to the selected request to resume the business case. [Operations guide](../docs/exchange-operations.md)
+For existing training sessions, open the [single-request workspace](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request) and choose **Inspect this request’s field evidence** after a decision. Compare the opposite consent trial, filter a local packet, inspect endpoint uncertainty and compare the pinned mirror digest. Return to the selected request to resume the business case. [Operations guide](../docs/exchange-operations.md)
 
 The browser demo makes no gateway calls and requires no credentials. Session
 storage retains simulated consent, activity, and guide progress in the current

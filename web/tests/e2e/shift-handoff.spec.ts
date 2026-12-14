@@ -22,7 +22,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(results.violations).toEqual([]);
     };
-    await page.goto("./");
+    await page.goto("./#research-request/research");
     await page.getByRole("link", { name: "Brief the next shift after withdrawal" }).click();
     await expect(page.getByRole("heading", { name: "Did access stop at 09:00?" })).toBeFocused();
     await expect(button("Next record")).toBeDisabled();

@@ -1,8 +1,9 @@
 # Healthcare Data Exchange
 
-**Which requests can proceed without sharing too much?** Three teams ask for
-one patient’s data. A blanket hold stalls research. Sending everything would
-reveal her name outside the exchange’s rules.
+**Make consent travel with the record.** Every team that asks for Anna’s
+information should have to check what she agreed to for that purpose.
+If she changes her mind, the exchange should be able to show where
+access stopped and which teams still need to follow up.
 
 [**Run the disclosure exercise**](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Replay a withdrawal](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Documentation](docs/README.md)
 
@@ -15,9 +16,9 @@ prepared can go up without another team getting everything it needs.
 
 | If you lead… | Try this next |
 | --- | --- |
-| Privacy operations | [Reconcile earlier copies](https://safetymp.github.io/Healthcare-Data-Exchange/#recipient-followup) and [brief the next shift](https://safetymp.github.io/Healthcare-Data-Exchange/#shift-handoff) |
-| Exchange delivery | [Compare pilot costs](https://safetymp.github.io/Healthcare-Data-Exchange/#pilot-costs) against staff time and [plan a trial](docs/exchange-operations.md#evaluate-the-desk) |
-| Engineering | [Trace a request](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request) from [field choice to policy](docs/architecture/disclosure.md) |
+| Privacy operations | [Review access after a withdrawal](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) and open **What about copies already sent?** |
+| Exchange delivery | Open **Would a pilot pay for itself?** below the [three requests](https://safetymp.github.io/Healthcare-Data-Exchange/) and [plan a trial](docs/exchange-operations.md#evaluate-the-desk) |
+| Engineering | [Trace a request](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/granted/fields/selected/plan-requested/appendix) from [field choice to policy](docs/architecture/disclosure.md) |
 
 **Synthetic data only.** The browser prepares previews locally. It never
 sends records or contacts a gateway. Neither mode is a clinical system,
