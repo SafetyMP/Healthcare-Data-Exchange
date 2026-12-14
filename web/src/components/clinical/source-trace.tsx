@@ -8,7 +8,7 @@ const projects = {
 
 type Project = keyof typeof projects;
 
-function Source({ project = "exchange", file, label }: { project?: Project; file?: string; label?: string }) {
+export function Source({ project = "exchange", file, label }: { project?: Project; file?: string; label?: string }) {
   const repo = projects[project];
   const url = "https://github.com/SafetyMP/" + repo + (file ? "/blob/main/" + file : "");
   return <a href={url} target="_blank" rel="noopener noreferrer">

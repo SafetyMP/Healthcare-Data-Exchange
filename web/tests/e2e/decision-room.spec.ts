@@ -119,9 +119,63 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
           expect(urls).toContain(mirror + "/blob/main/scripts/test-canonical-publication.sh");
         }
         for (const link of await navigation.all()) {
-          if (await link.evaluate(el => !!el.closest('aside[aria-label="Developer trace"]'))) continue;
+          if (await link.evaluate(el => !!el.closest('aside[aria-label="Developer trace"], [data-explorer]'))) continue;
           await expect(link).toHaveAttribute("href", /^#(operator|disclosure|(technical|operator-guide)\/.+\/appendix)$/);
         }
+      }
+    });
+    test("technical explorers preserve case state and expose source checks at " + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      for (const [url, name, count] of [["./", "Exchange explorer", 12], ["./#operator", "Policy mirror explorer", 7]] as const) {
+        await page.goto(url);
+        const panel = page.getByRole("region", { name });
+        await expect(page.locator("[data-explorer]")).toBeHidden();
+        const technical = page.getByRole("button", { name: "Technical", exact: true });
+        await expect(technical).toBeVisible();
+        const status = page.getByRole("status");
+        const before = await status.innerText();
+        await technical.click();
+        await expect(panel).toBeVisible();
+        await page.getByRole("button", { name: /Browse .* areas/ }).press("Enter");
+        await expect(panel.getByLabel(/Explore .* areas/)).toBeFocused();
+        if (url === "./") {
+          await expect(panel).toContainText("200 · id, resourceType");
+          await panel.getByLabel("Purpose for US clinician").selectOption("research");
+          await expect(panel).toContainText("403 · The caller and patient");
+          await panel.getByLabel("Synthetic patient").selectOption("patient-us-001");
+          await expect(panel).toContainText("200 · id, resourceType, name, birthDate, gender");
+          await panel.getByLabel("Grant this purpose").uncheck();
+          await expect(panel).toContainText("403 · Consent for research");
+        } else {
+          const files = panel.getByLabel(/Compare against authz/);
+          await expect(panel).toContainText("Byte stream matches · Named files differ");
+          await files.selectOption("Original file");
+          await expect(panel).toContainText("Byte stream matches · Named files match");
+          await files.selectOption("Renamed file");
+          await expect(panel).toContainText("Byte stream matches · Named files differ");
+          await files.selectOption("Changed contents");
+          await expect(panel).toContainText("Byte stream differs · Named files differ");
+        }
+        await audit(page);
+        const areas = panel.getByLabel(/Explore .* areas/);
+        await expect(areas.locator("option")).toHaveCount(count);
+        for (let index = 0; index < count; index++) {
+          await areas.selectOption({ index });
+          const links = await panel.getByRole("link").evaluateAll(nodes => nodes.map(node => ({
+            href: node.getAttribute("href"), target: node.getAttribute("target"), rel: node.getAttribute("rel"),
+          })));
+          expect(links.length).toBeGreaterThanOrEqual(3);
+          expect(links.some(({ href }) => /test|spec/.test(href ?? ""))).toBe(true);
+          for (const link of links) {
+            expect(link.target).toBe("_blank");
+            expect(link.rel).toBe("noopener noreferrer");
+            expect(link.href).toMatch(/^https:\/\/github\.com\/SafetyMP\/(Healthcare-Data-Exchange|healthcare-policy)\/blob\/main\/[^#]+$/);
+          }
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        }
+        await page.getByRole("button", { name: "Back to my decision" }).click();
+        await expect(panel).toBeHidden();
+        expect(await status.innerText()).toEqual(before);
       }
     });
     test("disclosure queue narrows field release without inflating task completion at " + width, async ({ page }) => {
