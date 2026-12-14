@@ -8,11 +8,11 @@ import { assessObservations, clock, decisions, observations, operatorResult, shi
 import styles from "./decision-room.module.css";
 
 const queue = [
-  { purpose: "research", requester: "eu-visiting", team: "EU study team", task: "Check the age threshold", id: "DX-105" },
-  { purpose: "treatment", requester: "us-home", team: "US care team", task: "Match an intake form", id: "DX-106" },
-  { purpose: "derivative", requester: "us-clinician", team: "US clinician", task: "Match a named list for reuse", id: "DX-104" },
+  { purpose: "research", requester: "eu-visiting", team: "EU study team", task: "Check the study’s age requirement", id: "DX-105" },
+  { purpose: "treatment", requester: "us-home", team: "US care team", task: "Find the matching intake form", id: "DX-106" },
+  { purpose: "derivative", requester: "us-clinician", team: "US clinician", task: "Find Anna on a second list", id: "DX-104" },
 ] as const;
-const fieldNames: Record<string, string> = { id: "Record ID", resourceType: "Type", birthDate: "Birth date", gender: "Gender", name: "Name" };
+const fieldNames: Record<string, string> = { id: "Record number", resourceType: "Record type", birthDate: "Birth date", gender: "Gender", name: "Name" };
 
 function reviewRequest(item: typeof queue[number], plan: PacketPlan, granted: boolean) {
   const { purpose, requester } = item;
@@ -22,8 +22,8 @@ function reviewRequest(item: typeof queue[number], plan: PacketPlan, granted: bo
   const packet = projectPacket(purpose, plan, allowed);
   const ready = requested.every(field => packet.includes(field));
   const outcome = !trial ? "Waiting for review" : !granted ? "Consent withdrawn" :
-    !trial.ok ? "Region blocks access" : ready ? "Ready for age review" :
-    packet.length ? "ID match only" : "Name outside scope";
+    !trial.ok ? "Blocked by regional rules" : ready ? "Can check age" :
+    packet.length ? "Number match only" : "Cannot share the name";
   return { ...item, requested, packet, ready, outcome, plan, granted };
 }
 
@@ -39,18 +39,18 @@ function Masthead({ operator = false }: { operator?: boolean }) {
     <header className={styles.bar}>
       <span>{operator ? <RadioTower aria-hidden /> : <ClipboardList aria-hidden />} Healthcare Data Exchange</span>
       <nav aria-label="Case roles">
-        <a aria-current={operator ? undefined : "page"} href="#disclosure">Disclosure desk</a>
-        <a aria-current={operator ? "page" : undefined} href="#operator">Gateway operator</a>
+        <a aria-current={operator ? undefined : "page"} href="#disclosure">Sharing requests</a>
+        <a aria-current={operator ? "page" : undefined} href="#operator">Access review</a>
       </nav>
     </header>
     <div className={styles.intro}>
       <div>
-        <p className={styles.label}>Synthetic exercise / {operator ? "Gateway operator" : "Data steward"}</p>
+        <p className={styles.label}>Fictional case / {operator ? "Privacy lead" : "Exchange director"}</p>
         <h1 ref={heading} tabIndex={-1}>{operator ? "Was Anna’s record still accessible?" : "Three teams need Anna’s record."}</h1>
       </div>
       <p>{operator
-        ? "Anna withdrew research consent at 09:00. Your privacy officer must decide whether to open an investigation. Could the study team still read her data? A single denial could hide an earlier disclosure."
-        : "You run a European health exchange. Anna agreed to three uses. Holding every request stalls a study. Sending everything would disclose her name where the exchange rules forbid it."}</p>
+        ? "At 09:00 Anna withdrew permission for the study team to see her record. Decide whether to investigate. If you close the case based on the last refusal alone, you might miss an earlier release."
+        : "Your organization shares patient records between health teams in Europe and the US. Anna initially agreed to three uses. Making every team wait delays a study. Sharing everything would break a rule protecting her name."}</p>
     </div>
   </>;
 }
@@ -58,7 +58,7 @@ function Masthead({ operator = false }: { operator?: boolean }) {
 const plans = [
   ["hold", "Hold all three"],
   ["requested", "Check each request"],
-  ["identifiers", "Narrow the US extract"],
+  ["identifiers", "Leave out Anna’s name"],
 ] as const;
 
 export function DisclosureQueue() {
@@ -74,25 +74,25 @@ export function DisclosureQueue() {
   return <div className={styles.paper} data-case-opening="exchange">
     <div className={styles.frame}>
       <Masthead />
-      <section className={styles.file} aria-label="Disclosure queue">
+      <section className={styles.file} aria-label="Sharing requests">
         <div className={styles.tools}>
-          <h2>Choose a review policy</h2>
-          <div role="group" aria-label="Desk policy">
+          <h2>How should you respond?</h2>
+          <div role="group" aria-label="Review choices">
             {plans.map(([key, label]) => <button type="button" key={key} aria-pressed={choice === key} onClick={() => setChoice(key)}>{label}</button>)}
           </div>
         </div>
         <div className={styles.strip} role="status" aria-atomic>
           <strong>{ready} of 3 tasks supported</strong>
-          <span>{total} fields prepared · {held} {held === 1 ? "packet" : "packets"} held</span>
+          <span>{total} details prepared · {held} {held === 1 ? "request" : "requests"} on hold</span>
           <p>{choice === "hold" ? "Even the study team must wait. Check each request to see which work can proceed." :
-            withdrawn ? "The study team loses the birth date it needs. The patient’s other two choices still apply." :
-            "The study team can check age. The US care team needs another way to match the intake form."}
-            {choice === "identifiers" ? " The clinician can check IDs, but the named match stays open." :
-              choice === "requested" ? " Try removing the name from the US extract." : ""}</p>
+            withdrawn ? "The study team can no longer check Anna’s age. Her other permissions still apply." :
+            "The study team can check Anna’s age. Regional rules still block the US care team’s request."}
+            {choice === "identifiers" ? " The US clinician can compare record numbers but still needs Anna’s name to check the list." :
+              choice === "requested" ? " Try leaving Anna’s name out of the US clinician’s request." : ""}</p>
         </div>
         <ul className={styles.queue}>
           {rows.map(row => <li key={row.id} data-state={row.ready ? "ready" : row.packet.length ? "partial" : "held"}>
-            <div><small>{row.id} / {row.team}</small>
+            <div><small>{row.team}</small>
               <h3>{row.task}</h3></div>
             <div className={styles.fields}>
               {row.requested.map(field => {
@@ -106,13 +106,13 @@ export function DisclosureQueue() {
             </div>
             <div>
               <strong>{row.outcome}</strong>
-              <a href={caseLink(row.purpose, row.granted, "fields", "selected", false, row.plan)}>Trace {row.id} <ArrowRight aria-hidden size={15} /></a>
+              <a href={caseLink(row.purpose, row.granted, "fields", "selected", false, row.plan)}>Technical details<span className="sr-only"> for {row.team}</span> <ArrowRight aria-hidden size={15} /></a>
             </div>
           </li>)}
         </ul>
         <div className={styles.event}>
-          <button type="button" aria-pressed={withdrawn} onClick={() => setWithdrawn(!withdrawn)}>{withdrawn ? "Restore research consent" : "Replay research withdrawal"}</button>
-          <p>Research consent is {withdrawn ? "withdrawn" : "granted"}. {choice !== "hold" && (withdrawn ? "The age check now has no fields. " : "The study team can review the birth date. ")}This rehearsal never sends data or changes other exercises.</p>
+          <button type="button" aria-pressed={withdrawn} onClick={() => setWithdrawn(!withdrawn)}>{withdrawn ? "Anna gives permission again" : "Anna withdraws permission"}</button>
+          <p>Try changing Anna’s permission for research alone. {withdrawn ? "The study team must wait." : "Anna currently allows research."} This exercise sends no records.</p>
         </div>
       </section>
       <nav className={styles.more} aria-label="Further exercises">
@@ -129,7 +129,7 @@ type Reply = keyof typeof decisions;
 const replies: [Reply, string][] = [
   ["confirm", "Report the denial"],
   ["verify", "Request another check"],
-  ["escalate", "Flag a permitted read"],
+  ["escalate", "Report that access was allowed"],
 ];
 
 export function IncidentTimeline() {
@@ -146,24 +146,24 @@ export function IncidentTimeline() {
   return <div className={styles.night} data-case-opening="policy">
     <div className={styles.frame}>
       <Masthead operator />
-      <section aria-label="Gateway event replay" className={styles.log}>
+      <section aria-label="Access review" className={styles.log}>
         <div className={styles.tools}>
           <h2>European exchange · Access history</h2>
-          <div role="group" aria-label="Evidence window">
+          <div role="group" aria-label="How much history to show">
             <button type="button" aria-pressed={!complete} onClick={() => changeView(false)}>Latest check</button>
             <button id="full-shift" type="button" aria-pressed={complete} onClick={() => changeView(true)}>Show full shift</button>
           </div>
         </div>
-        <p className={styles.scope}>Study team / Anna Mueller / UTC</p>
+        <p className={styles.scope}>Study team / Anna Mueller</p>
         <ol className={styles.timeline} aria-label="Event timeline">
-          <li><b>{clock(shift.withdrawn)}</b><strong>Consent withdrawn</strong><span>Anna’s choice recorded</span></li>
+          <li><b>{clock(shift.withdrawn)}</b><strong>Permission withdrawn</strong><span>Anna’s choice recorded</span></li>
           {!complete && <li className={styles.gap}><CircleDashed aria-hidden />
-            <strong>Earlier reads hidden</strong><span>Only the latest check is visible</span></li>}
+            <strong>Earlier requests hidden</strong><span>Only the latest check is visible</span></li>}
           {assessment.checks.map(check => <li key={check.at} data-kind={check.kind}>
-            <b>{clock(check.at)}</b><strong>{check.kind === "access" ? "Read permitted" : "Read denied"}</strong>
-            <span>{check.fields} fields returned · HTTP {check.status}</span>
+            <b>{clock(check.at)}</b><strong>{check.kind === "access" ? "Access allowed" : check.kind === "denial" ? "Request denied" : "Needs review"}</strong>
+            <span>{check.kind === "denial" ? "The system refused access" : check.fields + " details released"}</span>
           </li>)}
-          <li><b>{clock(shift.cutoff)}</b><strong>Briefing due</strong><span>Privacy officer waiting</span></li>
+          <li><b>{clock(shift.cutoff)}</b><strong>Briefing due</strong><span>Privacy team waiting</span></li>
         </ol>
         <div className={styles.reply}>
           <h2>What would you report?</h2>
@@ -172,21 +172,21 @@ export function IncidentTimeline() {
           </div>
         </div>
         <div className={styles.message} role="status" aria-atomic>
-          {report && complete ? <>
-            <strong>{reply === report.action ? "Open an investigation" : "Flag the earlier disclosure"}</strong>
-            <p>{report.report} {report.owner}</p>
-            <a href={`#operator-guide/d/${reply}/gateway`}>Trace this report <ArrowRight size={16} aria-hidden /></a>
+          {report && complete && report.access && report.denied ? <>
+            <strong>{reply === report.action ? "Open an investigation" : "Report the earlier release"}</strong>
+            <p>At {clock(report.access.at)} the system released {report.access.fields} details from Anna’s record. The refusal at {clock(report.denied.at)} came too late to undo that release. Ask the study team how it handled the information and find out why access was still possible.</p>
+            <a href={`#operator-guide/d/${reply}/gateway`}>See technical evidence <ArrowRight size={16} aria-hidden /></a>
           </> : !complete && reply ? <>
             <strong>Keep the inquiry open</strong>
-            <p>{reply === "verify" ? "Check the earlier responses before requesting another test." : reply === "confirm" ?
-              "The latest check supports only the 09:08 denial. It cannot establish that every earlier read was blocked." :
-              "No permitted read is visible yet. Inspect the rest of the shift before escalating."}</p>
+            <p>{reply === "verify" ? "Review the earlier requests before asking for another check." : reply === "confirm" ?
+              "The system refused the 09:08 request. That tells you nothing about what the team could see before then." :
+              "You have no evidence yet that the team could see Anna’s record. Check the rest of the shift first."}</p>
             <button type="button" onClick={() => {
               changeView(true);
               document.getElementById("full-shift")?.focus();
               document.getElementById("full-shift")?.scrollIntoView({ block: "start" });
             }}>Reveal earlier responses</button>
-          </> : <p><FileSearch size={21} aria-hidden />{complete ? "Check every return. A later denial cannot take fields back." : "The exchange rule stayed the same. Anna’s permission changed. Can you close the inquiry on this evidence?"}</p>}
+          </> : <p><FileSearch size={21} aria-hidden />{complete ? "Compare the two requests. Refusing a later request cannot take back information already released." : "Anna changed her mind. Can you tell her that her information stayed private after 09:00?"}</p>}
         </div>
       </section>
       <nav className={styles.more} aria-label="Additional operator exercises">
@@ -194,7 +194,7 @@ export function IncidentTimeline() {
         <a href="#operator-guide/d/open/mirror">Inspect the published rule</a>
         <a href="#shift-handoff">Follow the earlier copies</a>
       </nav>
-      <p className={styles.note}>Synthetic responses only. The mirror publishes rules. A bundle match cannot verify a running gateway or confirm how anyone used the fields.</p>
+      <p className={styles.note}>These events are fictional. A written rule tells you what should happen. The access history shows what the system actually did. You still need to find out how the study team used the information.</p>
     </div>
   </div>;
 }

@@ -2,14 +2,16 @@
 
 ## Compare three requests
 
-[Run the queue](https://safetymp.github.io/Healthcare-Data-Exchange/) before changing any individual request. This isolated exercise starts with all three permissions granted. The detailed desk uses its own tab-local choices and starts with research permission withheld. A trace preserves the selected trial even if those choices differ.
+[Compare three requests](https://safetymp.github.io/Healthcare-Data-Exchange/). Anna initially agrees to all three uses. Try reviewing each request, then leave her name out of the US clinician’s request. The team can now compare record numbers, but the list of names remains unchecked.
 
-| Review policy | Fields prepared across packets | Tasks with all requested fields | What remains open |
+| Review choice | Details prepared | Tasks with all requested information | What remains open |
 | --- | --- | --- | --- |
 | Hold everything | 0 | 0 | Every team waits |
 | Check each request | 3 | 1 | Both US requests remain on hold |
-| Narrow the US extract | 5 | 1 | The ID and record type cannot complete the named match |
-| Narrow, then withdraw research permission | 2 | 0 | The study also loses the birth date |
+| Leave out Anna’s name | 5 | 1 | Record numbers alone cannot confirm a name |
+| Then withdraw research permission | 2 | 0 | The study also loses the birth date |
+
+The single-request exercise starts separately, with research permission withheld. Technical links show the original choice even when the two exercises differ.
 
 The [queue](../web/src/components/clinical/decision-room.tsx) checks each proposal against the same [synthetic permissions](../web/src/lib/demo.ts) and [all-or-nothing projection](../web/src/lib/packet-projection.ts) used by the detail view. Counts include repeated fields in separate packets. A supported task means the proposed packet contains every field the team requested. No one received it or completed work during this rehearsal.
 

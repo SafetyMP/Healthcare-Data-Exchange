@@ -9,9 +9,9 @@ reveal her name outside the exchange’s rules.
 ## Try the privacy desk case
 
 As exchange director, compare a blanket hold with a review of each request.
-Narrow the US extract and check the result. Preparing the ID and record type
-still leaves the named match unresolved. The queue distinguishes fields
-prepared from tasks the receiving teams could complete.
+Choose **Leave out Anna’s name**. The US clinician can compare record numbers,
+but still cannot check a list of names. Watch how the number of details
+prepared can go up without another team getting everything it needs.
 
 | If you lead… | Try this next |
 | --- | --- |
