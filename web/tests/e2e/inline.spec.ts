@@ -83,6 +83,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") for (const width of [320, 390,
     await trial.selectOption("request");
     await expect(trace).toContainText("Your decision · 2 prepared");
     await expect(trace).toContainText("Trial · 0 prepared");
+    await expect(trace.getByRole("complementary")).toContainText("outside allowance [name] → []");
     await button("Back to my decision").press("Enter");
     await expect(page.getByRole("heading", { name: "How should the desk handle Anna’s requests?" })).toBeFocused();
     await expect(preview).toContainText("Age confirmed");
@@ -146,6 +147,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") for (const width of [320, 390,
     await page.getByLabel("Team on extra response").selectOption("EU visiting research team");
     await page.getByRole("combobox", { name: "Extra response", exact: true }).selectOption("leak");
     await expect(trace).toContainText("Trial · Investigate access");
+    await expect(trace.getByRole("complementary")).toContainText("File C · 4 observations → escalate");
     await button("Reset response").click();
     await expect(trace).toContainText("Trial · Obtain evidence");
     await expect(report).toContainText("We cannot say");

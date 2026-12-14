@@ -69,6 +69,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
         ["#operator-guide/d/open/gateway/appendix", "policy", "access review"],
       ]) {
         await page.goto("./" + path);
+        await expect(page.getByRole("complementary", { name: "Developer trace" })).toBeVisible();
         const back = page.getByRole("link", { name: "← Back to " + label });
         await expect(back).toBeInViewport();
         await page.reload();
@@ -91,8 +92,34 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
         for (const link of await navigation.all()) {
           await expect(link).toHaveAttribute("href", /^#(operator|disclosure)$/);
         }
+        const trace = page.getByRole("complementary", { name: "Developer trace" });
+        await expect(trace).toBeHidden();
         await page.getByText("Technical evidence", { exact: true }).click();
+        await expect(trace).toBeVisible();
+        const sources = trace.getByRole("link");
+        await expect(sources).toHaveCount(key === "exchange" ? 10 : 11);
+        const repo = "https://github.com/SafetyMP/";
+        const exchange = repo + "Healthcare-Data-Exchange";
+        const mirror = repo + "healthcare-policy";
+        const urls = [];
+        for (const link of await sources.all()) {
+          await expect(link).toHaveAttribute("target", "_blank");
+          await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+          await expect(link).toHaveAttribute("href", /^https:\/\/github\.com\/SafetyMP\/(Healthcare-Data-Exchange|healthcare-policy)(?:\/blob\/main\/.+)?$/);
+          urls.push(await link.getAttribute("href"));
+        }
+        expect(urls).toContain(exchange);
+        expect(urls).toContain(exchange + "/blob/main/policy/authz.rego");
+        if (key === "exchange") {
+          expect(urls).toContain(exchange + "/blob/main/services/gateway/internal/handlers/disclosure_test.go");
+        } else {
+          expect(urls).toContain(exchange + "/blob/main/policy/authz_test.rego");
+          expect(urls).toContain(mirror);
+          expect(urls).toContain(mirror + "/blob/main/authz.rego");
+          expect(urls).toContain(mirror + "/blob/main/scripts/test-canonical-publication.sh");
+        }
         for (const link of await navigation.all()) {
+          if (await link.evaluate(el => !!el.closest('aside[aria-label="Developer trace"]'))) continue;
           await expect(link).toHaveAttribute("href", /^#(operator|disclosure|(technical|operator-guide)\/.+\/appendix)$/);
         }
       }
@@ -110,7 +137,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
       await page.getByRole("button", { name: "Leave out Anna’s name" }).press("Enter");
       await expect(result).toContainText("Time to check age");
       await expect(result).toContainText("5 details prepared · 2 US tasks restricted");
-      await expect(page.getByRole("main")).not.toContainText(/packet|extract|gateway|HTTP|JSON/i);
+      await expect(page.getByRole("main")).not.toContainText(/packet|extract|gateway|HTTP|JSON/i, { useInnerText: true });
       await expect(page.getByText("Number match only")).toBeVisible();
       await expect(page.getByText("Name withheld").last()).toBeVisible();
       await audit(page);
@@ -159,7 +186,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
       await expect(status).toContainText("Report the earlier release");
       await page.getByRole("button", { name: "Report that access was allowed" }).click();
       await expect(status).toContainText("Open an investigation");
-      await expect(page.getByRole("main")).not.toContainText(/packet|permitted read|gateway|HTTP|JSON/i);
+      await expect(page.getByRole("main")).not.toContainText(/packet|permitted read|gateway|HTTP|JSON/i, { useInnerText: true });
       await expect(status).toContainText("The refusal at 09:08 came too late");
       await audit(page);
       await page.getByText("What about copies already sent?").press("Enter");
