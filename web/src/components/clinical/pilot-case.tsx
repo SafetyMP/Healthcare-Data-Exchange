@@ -9,7 +9,8 @@ import { resetSelectedPatient } from "./patient-selector";
 import { requesterPresets, resetAccessContext } from "./use-access-context";
 import { ArrowRightLeft, ClipboardList, FileText, Users } from "lucide-react";
 import styles from "./pilot-case.module.css";
-import { DisclosureQueue, IncidentTimeline } from "./decision-room";
+import { OperatorGuide } from "./operator-guide";
+import { DisclosureQueue, EvidenceAppendix, IncidentTimeline, useDecisionRoom } from "./decision-room";
 import { ShiftHandoffCase } from "./shift-handoff-case";
 import { OperatorCasePage } from "./operator-case";
 import { RecipientFollowupCase } from "./recipient-followup-case";
@@ -55,8 +56,21 @@ function subscribeRoute(listener: () => void) {
 
 export function CasePage() {
   const hash = useSyncExternalStore(subscribeRoute, () => window.location.hash, () => "");
-  if (!hash || hash === "#disclosure" || hash === "#main-content") return <DisclosureQueue />;
-  if (hash === "#operator") return <IncidentTimeline />;
+  const room = useDecisionRoom();
+  if (!hash || hash === "#disclosure" || hash === "#main-content") return <DisclosureQueue {...room.sharing} />;
+  if (hash === "#operator") return <IncidentTimeline {...room.review} />;
+  if (hash.endsWith("/appendix")) {
+    const route = parseCaseRoute(hash);
+    const scenario = comparisons.find(item => item.purpose === route.purpose);
+    if (route.technical && scenario) return <EvidenceAppendix>
+      <CaseEvidence scenario={scenario} route={route} appendix />
+    </EvidenceAppendix>;
+    const review = parseOperatorRoute(hash);
+    if (review?.guide) return <EvidenceAppendix operator>
+      <OperatorGuide route={review} appendix />
+    </EvidenceAppendix>;
+  }
+  // Existing shared links still reach the complete training exercises.
   if (hash === "#shift-handoff") return <ShiftHandoffCase />;
   const operator = parseOperatorRoute(hash);
   if (operator) return <OperatorCasePage route={operator} />;

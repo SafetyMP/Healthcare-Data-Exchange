@@ -114,16 +114,16 @@ function FieldManifest({ receipt, purpose, plan }: { receipt: Receipt; purpose: 
     <div><h3>Staged preview</h3><div role="status">{packet ? <><pre aria-label="Staged JSON">{JSON.stringify(packet, null, 2)}</pre><p>Local synthetic packet. No transfer occurred.</p></> : <p>{status}</p>}</div></div></div>;
 }
 
-export function CaseEvidence({ scenario, route }: { scenario: Scenario; route: ReturnType<typeof parseCaseRoute> }) {
+export function CaseEvidence({ scenario, route, appendix = false }: { scenario: Scenario; route: ReturnType<typeof parseCaseRoute>; appendix?: boolean }) {
   const baseline = runTrial(scenario, route.granted);
   const alternate = runTrial(scenario, !route.granted);
   const active = route.trial === "selected" ? baseline : alternate;
   const held = route.plan === "hold";
   const trialLabel = held ? "Hypothetical browser" : "Browser";
-  const href = (stage: CaseStage, trial = route.trial) => caseLink(scenario.purpose, route.granted, stage, trial, route.mirror, route.plan);
+  const href = (stage: CaseStage, trial = route.trial) => caseLink(scenario.purpose, route.granted, stage, trial, route.mirror, route.plan) + (appendix ? "/appendix" : "");
   const back = ["#research-request", scenario.purpose, route.granted ? "granted" : "withheld", ...(route.plan ? ["plan-" + route.plan] : []), ...(route.mirror ? ["mirror"] : [])].join("/");
   return <article className={styles.technicalGuide + " " + guide.guide} aria-label="Technical evidence for the selected request">
-    <a href={back}>← Return to the selected privacy case</a>
+    {!appendix && <a href={back}>← Return to the selected privacy case</a>}
     <header className={styles.caseHeading}><p className={styles.kicker}>Technical evidence / Anna Mueller · patient-eu-001</p><h1 tabIndex={-1} id="technical-title">Trace the {scenario.purpose} request</h1><p>Follow one question at a time. Who may read Anna’s record? Which fields fit the request? What evidence would show that a receiving system applied the rule? Both consent trials run here in your browser.</p></header>
     <dl className={styles.techFacts}><div><dt>Request</dt><dd>{scenario.label}</dd></div><div><dt>Credential profile</dt><dd>{scenario.requester}</dd></div><div><dt>Steward’s decision</dt><dd>{route.plan ? planLabels[route.plan] : "No packet selected"}</dd></div></dl>
     <nav className={styles.stageNav} aria-label="Implementation stages">{stages.map((stage, index) => <a key={stage} href={href(stage)} aria-current={stage === route.stage ? "step" : undefined}><span>{index + 1}</span>{stageNames[stage]}</a>)}</nav>
@@ -148,6 +148,6 @@ export function CaseEvidence({ scenario, route }: { scenario: Scenario; route: R
         <p>No authenticated read, receiver timestamp or delivery acknowledgment exists for Anna’s case. A browser receipt shows how the simulation responded. To confirm enforcement, compare the time Anna changed consent with the time each receiving system checked the same request, and inspect the fields it returned.</p>
         <p>The linked test runs the connected services and checks one gateway after a research withdrawal and grant for a different synthetic record, patient-eu-002. <a href={root+"scripts/demo.sh"}>Gateway probe</a> · <a href={root+"docs/adr/0008-opal-consent-sync.md"}>Consent distribution</a></p></>}
       {route.stage === "publication" && <><h2>Which rule bundle was published?</h2><p>Publication answers which rules were made available. A receiving gateway must be checked separately to establish which rules and consent data it used.</p><PublicationCheck/><a href={root + "scripts/sync-policy-repo.sh"}>Policy sync script</a> · <a href="https://github.com/SafetyMP/healthcare-policy#opal-bundle">Published policy mirror</a> · <a href="https://www.openpolicyagent.org/docs/management-status">OPA instance status</a></>}
-    </section><footer className={styles.techFooter}><a href={back}>Return to {scenario.label.toLowerCase()}</a><a href={href(route.stage)}>Permalink to this stage and trial</a>{route.mirror && <a href="https://github.com/SafetyMP/healthcare-policy#follow-a-research-access-request">Return to the policy mirror case</a>}</footer>
+    </section><footer className={styles.techFooter}>{!appendix && <a href={back}>Return to {scenario.label.toLowerCase()}</a>}<a href={href(route.stage)}>Permalink to this stage and trial</a>{route.mirror && <a href="https://github.com/SafetyMP/healthcare-policy#follow-a-research-access-request">Return to the policy mirror case</a>}</footer>
   </article>;
 }

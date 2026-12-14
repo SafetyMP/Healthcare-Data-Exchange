@@ -46,7 +46,8 @@ for (const width of [1280, 390]) {
     });
     await page.goto("./");
     await activateByKeyboard(page, page.getByRole("link", { name: "Access review", exact: true }));
-    await activateByKeyboard(page, page.getByRole("link", { name: "Compare four shift files", exact: true }));
+    await expect(page.getByRole("heading", { name: "Did the change reach every team?" })).toBeVisible();
+    await page.goto("./#operator/a");
     const heading = page.getByRole("heading", { name: "What can we tell Anna?", exact: true });
     const conclusion = page.getByRole("heading", { name: "Report to the privacy officer", exact: true });
     const hint = page.getByText("What should I look for?", { exact: true });

@@ -9,6 +9,35 @@ async function audit(page: Page) {
 
 if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
   for (const width of [360, 1280]) {
+    test("profile evidence links return directly to the correct role at " + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      for (const [path, role, label] of [
+        ["#technical/research/granted/fields/selected/plan-requested/appendix", "exchange", "sharing requests"],
+        ["#operator-guide/d/open/gateway/appendix", "policy", "access review"],
+      ]) {
+        await page.goto("./" + path);
+        const back = page.getByRole("link", { name: "← Back to " + label });
+        await expect(back).toBeInViewport();
+        await page.reload();
+        await expect(back).toBeInViewport();
+        await back.press("Enter");
+        await expect(page.locator('[data-case-opening="' + role + '"] h1')).toBeFocused();
+      }
+    });
+    test("business navigation stays within the two roles at " + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      for (const path of ["./", "./#operator"]) {
+        await page.goto(path);
+        await expect(page.locator('[data-case-opening="' + (path === "./" ? "exchange" : "policy") + '"]')).toBeVisible();
+        for (const link of await page.getByRole("main").getByRole("link").all()) {
+          await expect(link).toHaveAttribute("href", /^#(operator|disclosure)$/);
+        }
+        await page.getByText("Technical evidence", { exact: true }).click();
+        for (const link of await page.getByRole("main").getByRole("link").all()) {
+          await expect(link).toHaveAttribute("href", /^#(operator|disclosure|(technical|operator-guide)\/.+\/appendix)$/);
+        }
+      }
+    });
     test("disclosure queue narrows field release without inflating task completion at " + width, async ({ page }) => {
       await page.setViewportSize({ width, height: 820 });
       const api: string[] = [];
@@ -29,10 +58,29 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
       await page.getByRole("button", { name: "Anna withdraws permission" }).press("Space");
       await expect(result).toContainText("0 of 3 tasks supported");
       await expect(result).toContainText("2 details prepared · 2 requests on hold");
+      await page.getByText("Would a pilot pay for itself?").press("Enter");
+      await expect(page.getByText(/120 hours a year/)).toBeVisible();
+      await page.getByRole("button", { name: "4 minutes" }).click();
+      await expect(page.getByText(/covers the pilot cost exactly/)).toBeVisible();
+      await page.getByRole("button", { name: "6 minutes" }).click();
+      await expect(page.getByText(/exceeds the cost by \$7,200/)).toBeVisible();
+      await page.getByRole("link", { name: "Investigate a withdrawal" }).click();
+      await expect(page.getByRole("heading", { name: "Did the change reach every team?" })).toBeVisible();
+      await page.getByRole("link", { name: "Sharing requests" }).click();
+      await expect(result).toContainText("2 details prepared · 2 requests on hold");
+      await page.getByText("Technical evidence", { exact: true }).press("Enter");
       await page.getByRole("link", { name: "Technical details for US clinician" }).click();
-      await expect(page).toHaveURL(/#technical\/derivative\/granted\/fields\/selected\/plan-identifiers$/);
+      await expect(page).toHaveURL(/#technical\/derivative\/granted\/fields\/selected\/plan-identifiers\/appendix$/);
       await page.getByRole("button", { name: "Stage field preview" }).click();
       expect(Object.keys(JSON.parse(await page.getByLabel("Staged JSON").innerText())).sort()).toEqual(["id", "resourceType"]);
+      await page.getByRole("link", { name: /Opposite consent/ }).click();
+      await expect(page.getByRole("button", { name: "Stage field preview" })).toBeDisabled();
+      await expect(page.getByRole("link", { name: /selected privacy case/ })).toHaveCount(0);
+      await audit(page);
+      await page.getByRole("link", { name: /Back to sharing requests/ }).click();
+      await expect(result).toContainText("2 details prepared · 2 requests on hold");
+      await page.getByText("Would a pilot pay for itself?").click();
+      await expect(page.getByRole("button", { name: "6 minutes" })).toHaveAttribute("aria-pressed", "true");
       expect(api).toEqual([]);
     });
     test("a later denial cannot clear a withdrawal inquiry at " + width, async ({ page }) => {
@@ -55,9 +103,23 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
       await expect(page.getByRole("main")).not.toContainText(/packet|permitted read|gateway|HTTP|JSON/i);
       await expect(status).toContainText("The refusal at 09:08 came too late");
       await audit(page);
+      await page.getByText("What about copies already sent?").press("Enter");
+      await expect(page.getByText(/office says it stopped/)).toBeVisible();
+      await page.getByRole("button", { name: "By 09:10" }).click();
+      await expect(page.getByText(/office now gives conflicting answers/)).toBeVisible();
+      await expect(page.getByText(/office received the notice/)).toBeVisible();
+      await page.getByText("Technical evidence", { exact: true }).press("Enter");
       await page.getByRole("link", { name: "See technical evidence" }).click();
-      await expect(page).toHaveURL(/#operator-guide\/d\/escalate\/gateway$/);
+      await expect(page).toHaveURL(/#operator-guide\/d\/escalate\/gateway\/appendix$/);
       await expect(page.getByText(/HTTP 200 · allowed/)).toBeVisible();
+      await page.getByRole("link", { name: "Published mirror" }).click();
+      await expect(page).toHaveURL(/mirror\/appendix$/);
+      await expect(page.getByRole("link", { name: "Return to the operator case" })).toHaveCount(0);
+      await audit(page);
+      await page.getByRole("link", { name: /Back to access review/ }).click();
+      await expect(status).toContainText("Open an investigation");
+      await page.getByText("What about copies already sent?").click();
+      await expect(page.getByText(/office now gives conflicting answers/)).toBeVisible();
     });
   }
 } else {

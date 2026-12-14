@@ -21,6 +21,8 @@ The [queue](../web/src/components/clinical/decision-room.tsx) checks each propos
 
 ## Review an individual request
 
+The following links preserve the earlier training workspace for existing exercises. In the main demo, open **Technical evidence** below the three requests to follow a decision without switching workspaces.
+
 The EU visiting study team needs a birth date to review an age criterion on Anna Mueller’s synthetic roster row. Open the steward’s request file, compare the fields requested with Anna’s purpose-specific consent, then prepare the requested packet, prepare identifiers only or hold it for review. Try the same decision after a synthetic consent change. The US treatment and secondary-use files give the steward different requester and regional constraints. The operations director can compare this approach with manual review and a checklist. [Open the privacy desk](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request)
 
 For a first visit, open **Walk me through this request**. Follow the team’s location, Anna’s consent for the stated purpose and the fields the receiver needs. **Explore packet choices** takes you to the decision without making it for you. After a decision, **Change one thing and compare** keeps either consent or the packet fixed and shows why the outcome changed, even when both trials produced zero fields.
@@ -37,9 +39,11 @@ Choose **Inspect this request’s field evidence**. The link carries the same pa
 
 ## Evaluate the desk
 
+The director can open **Would a pilot pay for itself?** beneath the three requests. At 300 reviews per month and $60 per hour, freeing four minutes per review returns 240 hours of staff capacity in one year. This equals the illustrative $14,400 cost. Spending falls only if the organization actually spends less.
+
 CRISP describes separate governance review for investigators’ data requests and explains that the data supplied depends on use. Its consumer and privacy governance also informs who should review consent-related operations. AHRQ asks exchange teams to define stakeholders, objectives and feasible value measures. The roles and pilot below apply these ideas to this fictional exchange. [CRISP research access](https://www.crisphealth.org/research/) · [CRISP governance](https://www.crisphealth.org/governance/) · [AHRQ exchange evaluation guide](https://digital.ahrq.gov/health-information-exchange-hie-evaluation-toolkit)
 
-The operations director compares matched requests using the manual desk, a checklist and shadow policy checks. Track incorrect exclusions, any excess field, escalation effort and reviewer minutes. A steward reviews every proposed packet. Pause on an unauthorized field. Fund expansion only when the measured usable capacity covers first-year cost and the steward accepts the field decisions. The worksheet’s assumptions are illustrative. [Pilot costs and capacity](https://safetymp.github.io/Healthcare-Data-Exchange/#pilot-costs)
+The operations director compares matched requests using the manual desk, a checklist and shadow policy checks. Track incorrect exclusions, any excess field, escalation effort and reviewer minutes. A steward reviews every proposed packet. Pause on an unauthorized field. Fund expansion only when the measured usable capacity covers first-year cost and the steward accepts the field decisions. The worksheet’s assumptions are illustrative. [Earlier training worksheet with custom assumptions](https://safetymp.github.io/Healthcare-Data-Exchange/#pilot-costs)
 
 ## Verify a policy release
 

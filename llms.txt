@@ -1,15 +1,16 @@
 # Healthcare Data Exchange
 
-> A synthetic research consent case for an exchange data steward, with a pilot-cost decision for the operations director and a technical evidence guide for the same request.
+> Two fictional leadership exercises on consent across teams and healthcare systems.
 
-## Business case
+## Business cases
 
-- [Disclosure queue](https://safetymp.github.io/Healthcare-Data-Exchange/) compares three teams, their proposed packets and the tasks each packet supports.
-- [Withdrawal timeline](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) compares one denial with the complete synthetic shift.
-- [Privacy desk intake](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request) follows Anna Mueller’s research, treatment and derivative requests, the requesting team, purpose and patient consent.
-- [Pilot economics](https://safetymp.github.io/Healthcare-Data-Exchange/#pilot-costs) compares matched reviewer time, eligible volume and first-year cost.
-- [Selected request evidence](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/withheld/consent/selected) compares two synthetic consent trials and traces the authorized fields.
-- [Publication evidence](https://safetymp.github.io/Healthcare-Data-Exchange/#policy-provenance) compares a pinned mirror pointer with the published policy bundle.
+- [Sharing requests](https://safetymp.github.io/Healthcare-Data-Exchange/) compares the tasks three teams can complete, a change of permission and a pilot budget.
+- [Access review](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) checks an earlier release and what two offices reported about existing copies.
+
+## Technical evidence
+
+- [Request evidence](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/granted/fields/selected/plan-requested/appendix) compares consent trials and the proposed research fields.
+- [Access history](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide/d/open/gateway/appendix) traces an allowed read and later refusal after withdrawal.
 
 ## Implementation and verification
 

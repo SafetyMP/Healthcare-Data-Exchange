@@ -21,8 +21,7 @@ async function checkResearch(page: Page, allowed: boolean) {
 test.describe("Static synthetic demo", () => {
   test("a phone reviewer can reach the request from the brief without choosing an outcome", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("./");
-    await page.getByRole("link", { name: "Review a single request" }).press("Enter");
+    await page.goto("./#research-request/research");
     const review = page.getByRole("button", { name: "Review request DX-105" });
     await expect(review).toBeInViewport({ ratio: 1 });
     await review.press("Enter");
@@ -408,7 +407,7 @@ test.describe("Static synthetic demo", () => {
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#main-content")).toBeFocused();
-    await page.getByRole("link", { name: "Review a single request" }).press("Enter");
+    await page.goto("./#research-request/research");
     const plan = page.getByRole("button", { name: "Prepare identifiers only", exact: true });
     await plan.focus();
     await page.keyboard.press("Space");
@@ -455,7 +454,7 @@ test("unrecognized purpose input cannot alter workflow links", async ({ page }) 
 test("recipient follow-up distinguishes a blocked read from reported handling and exports no patient data", async ({ page }) => {
   const apiCalls: string[] = [];
   page.on("request", request => { if (new URL(request.url()).pathname.split("/").includes("api")) apiCalls.push(request.url()); });
-  await page.goto("./");
+  await page.goto("./#research-request/research");
   await page.getByRole("link", { name: "Review the copies already sent" }).press("Enter", { timeout: 5000 });
   await expect(page.getByRole("heading", { level: 1, name: "Who still owes a reply after withdrawal?" })).toBeFocused();
   await expect(page.getByText("One open row on the study roster", { exact: true })).toHaveCount(0);

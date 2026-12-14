@@ -204,3 +204,68 @@
   .timeline svg { width: 20px; }
   .more { display: grid; gap: .2rem; }
 }
+
+.followup {
+  margin-block: 1rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: .6rem;
+}
+.followup summary {
+  color: var(--accent);
+  font-weight: 700;
+  padding-block: .75rem;
+  cursor: pointer;
+}
+.followup :is(p, ul) { max-width: 76ch; margin-block: .7rem; }
+.followup > div { display: flex; gap: .5rem; flex-wrap: wrap; margin-block: 1rem; }
+.followup li { border-inline-start: 3px solid var(--accent); padding-left: .9rem; margin-block: 1rem; }
+.followup .more { padding-block: 0; }
+.queue li > div:last-child > span { color: var(--soft); font-size: .92rem; }
+.return {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: .5rem max(4%, calc((100% - 62rem) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+  position: sticky;
+  z-index: 2;
+  top: 0;
+}
+.return a { color: var(--accent); line-height: 44px; font-weight: 700; text-decoration: underline; }
+.appendix {
+  margin: 1rem auto;
+  max-width: 66rem;
+  background: white;
+  color: var(--foreground);
+  padding: clamp(1rem, 3vw, 2rem);
+  border-radius: .75rem;
+  overflow-wrap: anywhere;
+}
+.appendix :is(a, input, button, summary) { scroll-margin-top: 6rem; }
+.appendix h1 { font-family: var(--font-geist-sans); font-weight: 650; }
+@media (max-width: 550px) {
+  .return span { display: none; }
+  .appendix { margin: 0; border-radius: 0; }
+}
+
+.nextStep {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+.nextStep p { max-width: 68ch; }
+.appendix h1:focus { outline: none; }
+.paper .appendix { color: var(--ink); }
+.paper .appendix :is(h1, h2, dt, header p, a) { color: var(--ink); }
+.paper .appendix :is(dl, section, a) { border-color: var(--line); }
+.paper .appendix dl { background: #f8f3ff; }
+.paper .appendix a[aria-current], .paper .appendix button:enabled {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}

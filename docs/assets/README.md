@@ -3,9 +3,13 @@
 Visual assets for Healthcare Data Exchange documentation and social sharing.
 All patient examples are synthetic.
 
-## Current social preview
+## Current exercises
 
-The study roster case shows the record holder, exchange steward and receiving coordinator. The technical guide traces the selected packet and consent trial. [Business case desktop](research-request-desktop.jpg) · [Mobile](research-request-mobile.jpg) · [Full business case](research-request-full.jpg) · [Technical trial](research-request-technical.jpg)
+[Sharing requests](sharing-requests.jpg) shows the exchange director’s view. [Access review](access-review.jpg) shows the privacy lead’s timeline. Both screenshots come from a local static export at 1366 × 940.
+
+The earlier single-request workspace remains available through bookmarks. Its [desktop](research-request-desktop.jpg), [mobile](research-request-mobile.jpg), [full exercise](research-request-full.jpg) and [technical trial](research-request-technical.jpg) images document that version.
+
+## Social preview
 
 | File | Purpose |
 |------|---------|

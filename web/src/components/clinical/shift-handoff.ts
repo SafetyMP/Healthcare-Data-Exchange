@@ -76,5 +76,5 @@ export function briefAt(cutoff: HandoffTime) {
     ...items.map(item => [item.title, ...item.events.map(e => clock(e.at) + "  " + e.text),
       item.empty, item.action, item.note].filter(Boolean).join("\n")), limit,
   ].join("\n\n");
-  return { title, items, limit, text };
+  return { title, items, limit, text, copies };
 }
