@@ -47,7 +47,7 @@ The operations director compares matched requests using the manual desk, a check
 
 ## Verify a policy release
 
-A release engineer can inspect the pinned publication and compare a candidate SHA-256 with the published bundle and working source. Open **Published policy**, compare the prefilled mirror pointer, then load the working digest and compare again. The snapshot is pinned to the two linked repository revisions. [Publication comparison](https://safetymp.github.io/Healthcare-Data-Exchange/#policy-provenance)
+Open **Published policy** and compare the prefilled July 19, 2026 mirror digest with the historical publication. Choose **Load December publication** and compare again. The [December 13 publication record](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/025c1cae4a623ed1d17d108e67de0b213ba65af9/.harness/policy-sync-stamp) confirms a later release of the rules with digest prefix `94be0d04`. Neither historical digest establishes the version running at a receiver. [Publication comparison](https://safetymp.github.io/Healthcare-Data-Exchange/#policy-provenance)
 
 For current checkouts, run these commands from Healthcare-Data-Exchange with the mirror beside it. They check the working stamp and compare the published commit’s rule content against the mirror files and pointer.
 

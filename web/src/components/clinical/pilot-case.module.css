@@ -51,7 +51,8 @@
 .masthead > span, .masthead nav { display: flex; align-items: center; gap: .7rem; }
 .masthead > span { font-size: 1.1rem; font-weight: 650; }
 .masthead svg { color: var(--sky); }
-.masthead nav { gap: 1rem; font-size: .9rem; }
+.masthead nav { flex-wrap: wrap; gap: .45rem 1rem; font-size: .9rem; }
+.masthead nav a:first-child { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .masthead a:hover, .masthead a:focus-visible { text-decoration: underline; }
 .masthead :focus-visible { outline-color: var(--sky); }
 .caseBody { width: min(70rem, calc(100% - 2.5rem)); margin: auto; padding: clamp(1.4rem, 3vw, 2.5rem) 0 3rem; }

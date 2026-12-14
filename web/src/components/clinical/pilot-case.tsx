@@ -76,7 +76,7 @@ export function CasePage() {
   if (operator) return <OperatorCasePage route={operator} />;
   if (hash === "#recipient-followup") return <div className={styles.casePage}>
     <header className={styles.masthead}><span><ArrowRightLeft aria-hidden="true" /> Healthcare Data Exchange</span>
-      <nav aria-label="Other exchange cases"><a href="#research-request">First-disclosure case</a><a href="#operator">Exchange operator case</a></nav>
+      <nav aria-label="Other exchange cases"><a href="#disclosure">Back to sharing requests</a><a href="#research-request">First-disclosure case</a><a href="#operator">Exchange operator case</a></nav>
     </header>
     <div className={styles.caseBody}><RecipientFollowupCase /></div>
   </div>;
@@ -111,7 +111,8 @@ function DisclosureCase({ hash }: { hash: string }) {
       previousMode.current = route.technical;
       const target = document.getElementById(route.technical ? "technical-title" : "research-request");
       target?.focus({ preventScroll: true });
-      target?.scrollIntoView({ block: "start" });
+      if (route.technical) window.scrollTo(0, 0);
+      else target?.scrollIntoView({ block: "start" });
     }
   }, [route.technical]);
   const plan = route.snapshot && consent !== route.granted ? undefined : route.plan;
@@ -126,7 +127,7 @@ function DisclosureCase({ hash }: { hash: string }) {
   const toEvidence = (stage: CaseStage) => caseLink(scenario.purpose, consent ?? scenario.purpose !== "research", stage, "selected", route.mirror, plan);
   return <div className={styles.casePage}>
     <header className={styles.masthead}><span><ArrowRightLeft aria-hidden="true" /> Healthcare Data Exchange</span>
-      <nav aria-label="Case sections"><a href="#disclosure">All three requests</a><a href={caseHash("research-request", scenario.purpose, route.technical ? route.granted : consent ?? undefined, route.technical ? route.plan : plan)}>Privacy desk</a>
+      <nav aria-label="Case sections"><a href="#disclosure">Back to sharing requests</a><a href={caseHash("research-request", scenario.purpose, route.technical ? route.granted : consent ?? undefined, route.technical ? route.plan : plan)}>Privacy desk</a>
         {!route.technical && <a href={caseHash("pilot-costs", scenario.purpose, consent ?? undefined, plan)}>Pilot costs</a>}
         <a href={route.technical ? caseLink(scenario.purpose, route.granted, route.stage, route.trial, route.mirror, route.plan) : toEvidence("consent")}>Technical evidence</a>
         <a href="#operator">Exchange operator case</a></nav></header>
