@@ -10,7 +10,7 @@ export type SiteRoute = typeof SITE_ROUTES[number];
 const pages: Record<SiteRoute, { title: string; description: string; liveDescription: string }> = {
   "/": {
     title: "Disclosure and withdrawal decisions",
-    description: "Compare three requests for one synthetic patient, try a narrower packet and decide when to investigate a read after consent changes.",
+    description: "Will Anna make the noon study review? Compare a checklist with the exchange, then decide when two offices can adopt a shared rule. Fictional cases.",
     liveDescription: "Local gateway reference for synthetic patient access, purpose-specific consent and regional sharing rules. Requires the separate reference backend.",
   },
   "/patients": {
