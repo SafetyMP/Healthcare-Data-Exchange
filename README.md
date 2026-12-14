@@ -73,12 +73,13 @@ the stack, exercise a read and withdrawal, then stop the services.
 ```
 
 These scenarios reset synthetic erasure markers. Teardown retains data volumes.
-For the [gateway workspace](web/src/components/clinical/gateway-reference.tsx), start
-the stack and run `npm ci` and `npm run dev` from `web/` with `NEXT_PUBLIC_DEMO_MODE`
-unset. Open `http://localhost:3100/` to check gateway health and read US FHIR
-metadata on demand. A successful check does not establish downstream availability.
-Follow identity → patient access → consent → repeat the read. The consent write
-requires an admin token. Activity explains where to inspect server records.
+
+### Try the connected workspace
+
+1. Run `./scripts/run-dev.sh` again if you stopped the stack. Keep it running. To open the [gateway workspace](web/src/components/clinical/gateway-reference.tsx), use a second terminal. From there, run `npm ci` and `npm run dev` from `web/` with `NEXT_PUBLIC_DEMO_MODE` unset. The [web proxy](web/next.config.ts) reads `CHEX_GATEWAY_URL` and defaults to `http://127.0.0.1:8081`.
+2. Open [the local workspace](http://localhost:3100/) and check gateway health and US FHIR metadata. Neither check establishes downstream availability. Resolve a synthetic identity, then open [patient access](web/src/app/patients/page.tsx). Select **Requesting team** to use the corresponding fixture credential. Record the patient, team, purpose and returned fields.
+3. For an authorized local consent change, the [consent form](web/src/app/consent/page.tsx) expects the value of `CHEX_ADMIN_SECRET` from the local `deploy/opal/dev-secrets.env` in **Administrator token**. The [client](web/src/lib/api.ts) adds the bearer prefix. Keep this value private and use it only with your own local stack.
+4. Repeat the read with the same patient, purpose and team. Compare the returned fields and follow **Activity** to inspect the server records. A successful consent write alone cannot confirm what a receiver enforced. Stop the stack from the repository root with `./scripts/teardown-dev.sh`.
 
 The US capability statement is a draft. The Patient subset has working examples,
 while Consent and Observation have partial coverage. Tenant erasure and audit
