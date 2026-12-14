@@ -14,7 +14,7 @@
 
 ## Implementation and verification
 
-- [Operations guide](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/docs/exchange-operations.md)
+- [Operations guide](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/docs/operations/exchange-operations.md)
 - [Project scope](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/README.md)
 - [Browser fixture](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/web/src/lib/demo.ts)
 - [Canonical policy](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/policy/authz.rego)

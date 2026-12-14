@@ -1,12 +1,12 @@
 # Healthcare Data Exchange — web workspace
 
-[**Open the live demo**](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Product scope](../docs/product-mandate.md) · [Repository guide](../README.md)
+[**Open the live demo**](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Product scope](../docs/reference/product-mandate.md) · [Repository guide](../README.md)
 
 The [exchange director](https://safetymp.github.io/Healthcare-Data-Exchange/) checks what three teams can use and tries a pilot budget. The [privacy lead](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) compares a recorded withdrawal with access history and two offices’ replies about earlier copies. Switching roles keeps each decision in memory until reload. The sharing and withdrawal examples are separate rehearsals.
 
 The director can change the study row independently, compare reports about an earlier copy and assign the right owner. Adjust the four pilot assumptions and introduce a forbidden detail to test the stopping rule. The privacy lead can change the access history, prepare a three-part briefing at either cutoff, then compare release costs across two or six systems.
 
-Choose **Technical** in the top bar or open **Technical evidence** below either case. In sharing, choose a request and switch requester or permission. In access review, add a refusal and vary its team or returned fields. The comparison uses local fixtures. Reset the trial to restore the comparison. **Back to my decision** returns to the original choices.
+Choose **Technical** in the top bar or open **Technical evidence** below either case. In sharing, choose a request and switch requester or permission. In access review, add a refusal and vary its team or returned fields. The comparison uses local fixtures. The **Developer trace** links the current result to the browser code, connected services and tests on GitHub. Reset the trial to restore the comparison. **Back to my decision** closes the technical section and returns to the original choices.
 
 The appendix link identifies a specific request or shift file. Use the **Back** link at the top to return in one step. Reloading an appendix preserves the linked evidence, while the business exercise starts afresh. [Sharing appendix](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/granted/fields/selected/plan-requested/appendix) · [Access appendix](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide/d/open/gateway/appendix)
 
@@ -30,7 +30,7 @@ NEXT_PUBLIC_DEMO_MODE=true npm run dev
 # http://localhost:3100/Healthcare-Data-Exchange/
 ```
 
-For existing training sessions, open the [single-request workspace](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request) and choose **Inspect this request’s field evidence** after a decision. Compare the opposite consent trial, filter a local packet, inspect endpoint uncertainty and compare the pinned mirror digest. Return to the selected request to resume the business case. [Operations guide](../docs/exchange-operations.md)
+For existing training sessions, open the [single-request workspace](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request) and choose **Inspect this request’s field evidence** after a decision. Compare the opposite consent trial, filter a local packet, inspect endpoint uncertainty and compare the pinned mirror digest. Return to the selected request to resume the business case. [Operations guide](../docs/operations/exchange-operations.md)
 
 The browser demo makes no gateway calls and requires no credentials. Session
 storage retains simulated consent, activity, and guide progress in the current
@@ -115,7 +115,7 @@ Keep `NEXT_PUBLIC_DEMO_MODE` unset for this mode. `/api/*` proxies to the config
 gateway. Patient authorization remains credential-based; consent writes require
 an admin bearer. An unavailable gateway produces an error rather than fixture
 fallback. Read the [reference architecture](../docs/architecture/overview.md) and
-[security policy](../SECURITY.md) before working with credentials.
+[security policy](../.github/SECURITY.md) before working with credentials.
 
 For a local production frontend build, use `npm run build` followed by
 `npm run start`. Stop the reference stack from the repository root with

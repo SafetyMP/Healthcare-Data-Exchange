@@ -1,5 +1,7 @@
 "use client";
 
+import { SourceTrace } from "./source-trace";
+
 import { useState } from "react";
 import { previewPatient } from "@/lib/demo";
 import { packetFields, projectPacket, requestedFields, type PacketPlan } from "./case-evidence";
@@ -50,6 +52,12 @@ export function ScopeCheck({ rows }: { rows: Review[] }) {
   const other = reviewRequest(queue[index], trial === "request" ? "requested" : row.plan,
     trial === "consent" ? !row.granted : row.granted,
     trial === "region" ? row.requester === "eu-visiting" ? "us-home" : "eu-visiting" : row.requester);
+  const proposed = packetFields(other.purpose, other.plan);
+  const rejected = proposed.filter(field => !other.allowed.includes(field));
+  const result = other.plan === "hold" ? "hold → preview skipped" :
+    !other.allowed.length ? "read denied → []" :
+    rejected.length ? "outside allowance [" + rejected.join(", ") + "] → []" :
+    "projectFields → [" + other.packet.join(", ") + "]";
   return <section className={styles.lab} aria-label="Field comparison">
     <h2>Replay a request against the local rules</h2>
     <p>Anna’s record is in the EU. Keep the purpose fixed and change one input. This simulation never calls a live service or changes the queue.</p>
@@ -71,6 +79,7 @@ export function ScopeCheck({ rows }: { rows: Review[] }) {
     <p>{other.plan === "hold" ? "A hold stops before the rule runs. Try every requested field or choose a smaller set above." :
       other.allowed.length && !other.packet.length ? "One forbidden detail blocks the whole proposal. Narrow the selection before trying again." :
       "Only proposed fields within the allowance can be prepared. This check cannot establish delivery."}</p>
+    <SourceTrace project="exchange" result={other.id + " · " + other.requester + " · " + other.purpose + " / " + result} />
   </section>;
 }
 
@@ -112,5 +121,6 @@ export function EvidenceCheck({ file }: { file: FileId }) {
         <p>{row.team} · {row.status} · {row.reason} · {row.fields} returned</p></li>)}</ul>
     </div>
     <p>These checks cannot identify which rule version the service used. The trial leaves your report unchanged.</p>
+    <SourceTrace project="policy" result={"File " + file.toUpperCase() + " · " + after.checks.length + " observations → " + after.action} />
   </section>;
 }

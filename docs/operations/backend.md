@@ -42,7 +42,7 @@ Stop the local stack from the repository root when finished.
 ```
 
 Default teardown retains data volumes. Never commit generated secrets or use real
-patient data. The [security policy](../../SECURITY.md) describes reporting and boundaries.
+patient data. The [security policy](../../.github/SECURITY.md) describes reporting and boundaries.
 
 ## Verification and evidence
 

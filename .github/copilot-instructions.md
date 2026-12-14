@@ -7,8 +7,8 @@ cells, OPA, OPAL, and credential-based gateway access. Neither mode is a product
 exchange, clinical record system, or a Medplum/HAPI replacement.
 
 Read [AGENTS.md](../AGENTS.md) first, then the relevant sections of the
-[agent guide](../docs/agent-guide.md). Preserve applicable
-[factory-overlay](../docs/factory-overlay.md) authority/digest boundaries and
+[agent guide](../docs/maintainers/agent-guide.md). Preserve applicable
+[factory-overlay](../docs/maintainers/factory-overlay.md) authority/digest boundaries and
 [mandate](../specs/MANDATE.md) holds; never self-approve or reactivate historical work.
 
 ## Verify the changed behavior
@@ -37,5 +37,5 @@ Read [AGENTS.md](../AGENTS.md) first, then the relevant sections of the
 Follow the [path-specific standards](instructions/) and
 [repository code-review guidance](skills/code-review/SKILL.md). Keep changes scoped
 and retain the existing stack. Security reporting is described in
-[SECURITY.md](../SECURITY.md) and the repository's
+[SECURITY.md](SECURITY.md) and the repository's
 [private advisory form](https://github.com/SafetyMP/Healthcare-Data-Exchange/security/advisories/new).

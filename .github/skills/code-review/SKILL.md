@@ -23,7 +23,7 @@ neither mode is a production exchange or a clinical record system.
 - For the guide, inspect action/result-driven progress, pause/resume and reset recovery,
   keyboard/mobile behavior, and explicit simulation context. It must not run in live mode.
 - Read [the root contract](../../../AGENTS.md) and
-  [the agent guide](../../../docs/agent-guide.md) for scoped source navigation.
+  [the agent guide](../../../docs/maintainers/agent-guide.md) for scoped source navigation.
 
 
 ## Always flag

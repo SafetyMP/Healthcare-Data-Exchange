@@ -75,8 +75,8 @@ The service reference retains the synthetic FHIR stores, gateway, policy, consen
 | Backend behavior is maintained | Hermetic checks plus separate cooperative and adversarial Compose scenarios when backend/runtime claims are made |
 | The experience helps real users | Future user research; expert inspection and synthetic tests do not establish engagement or learning outcomes |
 
-See [experience redesign](evidence/experience-redesign.md), [live review](evidence/live-experience-review.md),
-and [selected-case evidence](exchange-operations.md) for bounded results. Current
+See [experience redesign](../evidence/experience-redesign.md), [live review](../evidence/live-experience-review.md),
+and [selected-case evidence](../operations/exchange-operations.md) for bounded results. Current
 remote run status belongs in [GitHub Actions](https://github.com/SafetyMP/Healthcare-Data-Exchange/actions).
 
 ## Boundaries and next decisions
@@ -90,5 +90,5 @@ backend retains development credentials, stubs, and its documented threat model.
 Future work should address an observed user need and define how its result will be
 assessed. Production exchange, regulatory authorization, provider integration, and
 broader deployment require their own scope and evidence; they are not implied by
-this demo. See the [roadmap](operations/roadmap.md) for proposed work and
-[architecture](architecture/overview.md) for current implementation boundaries.
+this demo. See the [roadmap](../operations/roadmap.md) for proposed work and
+[architecture](../architecture/overview.md) for current implementation boundaries.

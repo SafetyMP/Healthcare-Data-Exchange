@@ -8,7 +8,7 @@ FHIR/OPA/OPAL reference backend. Neither mode is a production clinical system.
 ## Choose your starting point
 
 1. Try the [research consent case](https://safetymp.github.io/Healthcare-Data-Exchange/)
-   and read the [project scope](../docs/product-mandate.md).
+   and read the [project scope](../docs/reference/product-mandate.md).
 2. Read [AGENTS.md](../AGENTS.md) for repository commands, boundaries and layout.
 3. Check existing [issues](https://github.com/SafetyMP/Healthcare-Data-Exchange/issues)
    before proposing a change. Describe the user problem before a large implementation.
@@ -99,5 +99,5 @@ release history are in [GOVERNANCE.md](../docs/maintainers/GOVERNANCE.md) and [C
 - Architecture: record significant decisions in a new numbered ADR under `docs/adr/`.
 
 Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Use
-[private vulnerability reporting](../SECURITY.md) for security findings; ordinary bugs,
+[private vulnerability reporting](SECURITY.md) for security findings; ordinary bugs,
 questions and design ideas belong in [issues](https://github.com/SafetyMP/Healthcare-Data-Exchange/issues/new/choose).

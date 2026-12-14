@@ -45,7 +45,7 @@ and [structured data](https://developers.google.com/search/docs/appearance/struc
 
 ## Agent entry points
 
-[AGENTS.md](../../AGENTS.md) and the [agent guide](../agent-guide.md) explain code paths,
+[AGENTS.md](../../AGENTS.md) and the [agent guide](agent-guide.md) explain code paths,
 mode boundaries, protected surfaces and validation. Copilot instructions add
 path-specific guidance. The curated [llms.txt](../../llms.txt) is also served
 [beside the demo](../../web/public/llms.txt) at

@@ -1,14 +1,14 @@
 # Healthcare Data Exchange roadmap
 
 **November 14, 2026 roadmap.** The table below describes the earlier guided
-workspace. For the current browser entry points, see the [research consent case](../exchange-operations.md)
+workspace. For the current browser entry points, see the [research consent case](exchange-operations.md)
 and [recipient follow-up](RECIPIENT-FOLLOWUP.md).
 
 The current direction is a guided synthetic experience that makes consent,
 requesting-team permissions, purpose, and regional restrictions understandable.
 The separate local FHIR/OPA/OPAL backend remains a reference for implementation
 experiments. Start with the [live demo](https://safetymp.github.io/Healthcare-Data-Exchange/)
-and [product scope](../product-mandate.md).
+and [product scope](../reference/product-mandate.md).
 
 This roadmap distinguishes delivered capabilities from proposed work. Proposals
 are not scheduled commitments or authorization to execute a study, integration,
@@ -61,4 +61,4 @@ implementation status by this rewrite.
 The [historical implementation plan](../evidence/plan.md), [ADRs](../adr/), and
 [delivery mandate history](../../specs/MANDATE.md) remain available for provenance.
 For active work use [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../.github/CONTRIBUTING.md),
-and the [current product scope](../product-mandate.md).
+and the [current product scope](../reference/product-mandate.md).

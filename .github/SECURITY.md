@@ -41,8 +41,8 @@ project has no formal response SLA.
 ## Explicit limitations
 
 The reference backend is not production hardened. The
-[threat model](docs/adr/0000-threat-model.md), [roadmap](docs/operations/roadmap.md) and
-[OPAL hardening profile](config/opal-hardening.yaml) distinguish implemented controls
+[threat model](../docs/adr/0000-threat-model.md), [roadmap](../docs/operations/roadmap.md) and
+[OPAL hardening profile](../config/opal-hardening.yaml) distinguish implemented controls
 from gaps. Known limitations include:
 
 - One global gateway in the PoC rather than the per-cell target architecture.
@@ -52,7 +52,7 @@ from gaps. Known limitations include:
   HSM-backed OPAL authentication keys.
 - Consent-service `/policy-data` relies on internal-network trust in the PoC.
 - No FedRAMP ATO, GDPR certification or clinical-readiness claim.
-  [Compliance mapping](docs/architecture/compliance-mapping.md) is design documentation.
+  [Compliance mapping](../docs/architecture/compliance-mapping.md) is design documentation.
 
 ## Safe harbor
 

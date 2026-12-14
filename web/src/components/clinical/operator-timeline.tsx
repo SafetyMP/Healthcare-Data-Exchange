@@ -222,7 +222,11 @@ export function IncidentTimeline({ complete, setComplete, reply, setReply, file,
           <a href={`#operator-guide/${file}/${complete && reply ? reply : "open"}/gateway/appendix`}>See technical evidence <ArrowRight size={16} aria-hidden /></a>
           <a href={`#operator-guide/${file}/${complete && reply ? reply : "open"}/mirror/appendix`}>Inspect the published rule <ArrowRight size={16} aria-hidden /></a>
         </nav>
-        <button type="button" onClick={() => focusSection("business-choice")}>Back to my decision</button>
+        <button type="button" onClick={event => {
+          const details = event.currentTarget.closest("details");
+          if (details) details.open = false;
+          focusSection("business-choice");
+        }}>Back to my decision</button>
       </details>
       <p className={styles.note}>These events are fictional. A written rule tells you what should happen. The access history shows what the system actually did. You still need to find out how the study team used the information.</p>
     </div>

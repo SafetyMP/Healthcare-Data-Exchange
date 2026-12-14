@@ -3,7 +3,7 @@
 [Healthcare Data Exchange](../../README.md) is maintained by
 [SafetyMP](https://github.com/SafetyMP). Its current scope is a guided synthetic
 browser demo of consent, requesting teams, and regional access, with a separate
-local FHIR/OPA/OPAL reference backend. The [product scope](../product-mandate.md)
+local FHIR/OPA/OPAL reference backend. The [product scope](../reference/product-mandate.md)
 describes intended users, boundaries, and acceptance criteria.
 
 ## Maintainers
@@ -30,7 +30,7 @@ review responsibilities, and maintainer authority are unchanged by the demo rede
 4. **Portfolio and policy mirror:** follow the existing sync and cross-repository
    requirements in [AGENTS.md](../../AGENTS.md) and [ADR 0007](../adr/0007-opal-policy-mirror.md).
    This repository owns canonical policy; the mirror is not an independent editing target.
-5. **Security:** follow [SECURITY.md](../../SECURITY.md) and use GitHub private
+5. **Security:** follow [SECURITY.md](../../.github/SECURITY.md) and use GitHub private
    vulnerability reporting for coordinated disclosure.
 
 ## Checks and evidence
@@ -53,7 +53,7 @@ from delivered capabilities.
 
 - Version tags follow [Semantic Versioning](https://semver.org/).
 - Release notes are curated in [CHANGELOG.md](../evidence/CHANGELOG.md).
-- `main` is the supported branch; see [SECURITY.md](../../SECURITY.md).
+- `main` is the supported branch; see [SECURITY.md](../../.github/SECURITY.md).
 - The [Pages workflow](../../.github/workflows/pages.yml) publishes the browser demo from
   eligible successful runs on `main`. A Pages deployment does not create a versioned
   release or deploy the reference backend.

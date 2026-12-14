@@ -1,53 +1,53 @@
 # Healthcare Data Exchange
 
-**Will Anna make the noon review?** A European study needs to check Anna’s
-age. If she misses noon, she waits a month. The desk normally holds her
-record until every team can use it. Two US
-requests cannot clear under this exercise’s rules. Can a different way of
-reviewing requests keep the study moving without sharing more than Anna agreed to?
+A Go gateway for purpose-specific access to synthetic FHIR R4 patient records.
+It verifies the caller, checks consent and regional rules with Open Policy Agent
+(OPA), then filters the response from the EU or US HAPI FHIR store. A separate
+Python service publishes consent changes through OPAL.
 
-[**Run the disclosure exercise**](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Replay a withdrawal](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Documentation](docs/README.md)
+## Business demos
 
-The two SafetyMP cases follow the handoff. [Would two more details help
-anyone finish?](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/exchange.md)
-asks what to measure before funding a faster exchange. [Eight minutes after
-withdrawal](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/policy.md)
-asks what the privacy lead owes Anna when the central record changes but
-two offices already have copies.
+Two browser simulations use fictional records and timings. Neither contacts the
+gateway or sends patient data. Each decision can be completed without opening
+**Technical**, which shows developers the simulation logic and its tests.
 
-## Try the privacy desk case
+- **[Will Anna make the noon review?](https://safetymp.github.io/Healthcare-Data-Exchange/)** Compare a blanket hold, a checklist and software review. Can the study confirm Anna’s age in time while two other requests stay restricted?
+- **[Did the change reach every team?](https://safetymp.github.io/Healthcare-Data-Exchange/#operator)** Check which offices adopted a shared rule. Then decide what to tell Anna when an earlier release and a later refusal appear after she withdraws permission.
 
-At 11:50, choose **Try a checklist** and **Confirm age**. The review finishes
-after noon. Choose **Use the exchange** to try a shorter review, then change
-the arrival time to 11:40. Could a checklist now solve the problem? Set
-**Test exchange time** to 18 minutes and try 11:45. The checklist wins.
-The times are fictional estimates. Test them with staff before investing.
+[Case walkthroughs and pilot design](docs/operations/exchange-operations.md) · [SafetyMP on sharing](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/exchange.md) · [SafetyMP on withdrawal](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/policy.md)
 
-Give the coordinator only **Number and type**, then **Include birth date**.
-A faster process still needs the right information. Try **Leave out Anna’s name**
-for the US clinician. A record number cannot identify Anna on a list of names.
-Withdraw research permission and see why keeping Anna off the study list
-can be the right outcome. In **Technical evidence**, reverse permission for a
-trial and compare the allowed fields with what the director prepared.
+## Developer guide
 
-In the separate [healthcare-policy case](https://safetymp.github.io/Healthcare-Data-Exchange/#operator),
-compare updating each office separately with publishing a shared rule. Check
-both offices before announcing completion. A shared rule and a change in
-Anna’s own permission need separate checks.
-
-| If you lead… | Try this next |
+| Start here | Follow the code |
 | --- | --- |
-| Privacy operations | [Review access after a withdrawal](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) and open **What about copies already sent?** |
-| Exchange delivery | Open **Would a pilot pay for itself?** below the [three requests](https://safetymp.github.io/Healthcare-Data-Exchange/) and [plan a trial](docs/exchange-operations.md#evaluate-the-desk) |
-| Engineering | [Trace a request](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/granted/fields/selected/plan-requested/appendix) from [field choice to policy](docs/architecture/disclosure.md) |
+| Patient read | [Gateway routes](services/gateway/cmd/gateway/main.go) → [GetPatient](services/gateway/internal/handlers/handlers.go) → [OPA rule](policy/authz.rego) → [FHIR client](services/gateway/internal/fhir/client.go) |
+| Consent update | [Consent service](services/consent-service/chex_consent/main.py) → [OPAL publisher](services/consent-service/chex_consent/opal_publish.py) → [receiver check](scripts/observe_receiver.py) |
+| Browser simulation | [Request and response trials](web/src/components/clinical/decision-checks.tsx) use [local fixtures](web/src/lib/demo.ts), [field projection](web/src/lib/packet-projection.ts) and [access history](web/src/components/clinical/operator-model.ts). |
 
-**Synthetic data only.** The browser prepares previews locally. It never
-sends records or contacts a gateway. Neither mode is a clinical system,
-production exchange or compliance certification.
+This repository owns the [canonical rules](policy/). The
+[healthcare-policy mirror](https://github.com/SafetyMP/healthcare-policy)
+publishes a copy. A matching rule version alone cannot establish whether a
+receiver applied a consent change. See the [architecture](docs/architecture/overview.md),
+[data flows](docs/architecture/data-flows.md) and [disclosure checks](docs/architecture/disclosure.md).
+
+## Run the reference backend
+
+Use Docker Compose and synthetic data only. From the repository root, start
+the stack, exercise a read and withdrawal, then stop the services.
+
+```bash
+./scripts/run-dev.sh
+./scripts/demo.sh
+./scripts/teardown-dev.sh
+```
+
+The probe resets synthetic erasure markers. Teardown retains data volumes.
+See [local setup](docs/operations/backend.md) for the gateway-backed UI and
+additional checks. This reference stack has no clinical or compliance certification.
 
 ## Run the browser demo locally
 
-From a checkout with Node 22 and npm 10.9.2–10.x, run the following.
+Use Node 22 and npm 10.9.2–10.x.
 
 ```bash
 cd web
@@ -56,22 +56,11 @@ npm run build:demo
 npm run preview:demo
 ```
 
-Open `/Healthcare-Data-Exchange/` on the preview server at `127.0.0.1:3100`.
-See [web development](web/README.md) for mode and test setup.
-
-## Run the reference backend
-
-The [local setup guide](docs/operations/backend.md) covers Docker Compose,
-the gateway UI and teardown. A Go gateway checks credentials and consults
-OPA before returning synthetic FHIR fields. OPAL distributes policy and
-consent through separate paths. This repository owns the [rules](policy/).
-The [publication mirror](https://github.com/SafetyMP/healthcare-policy) tracks the published bundle.
+Open `http://127.0.0.1:3100/Healthcare-Data-Exchange/`. See [web development](web/README.md) for live editing.
 
 ## Verification and evidence
 
-Run `cd web && npm run verify:demo` after installing Chromium for the exported
-site. Run `./scripts/verify.sh` at the repository root for the service checks.
-[Prerequisites and runtime evidence](docs/operations/backend.md#verification-and-evidence)
-explain how to test a running gateway separately.
+- **Services** · From the root, run `./scripts/verify.sh` for the [policy tests](policy/authz_test.rego), [gateway disclosure tests](services/gateway/internal/handlers/disclosure_test.go) and Python checks. [Prerequisites](docs/operations/backend.md#verification-and-evidence) include Go, Python and Lean.
+- **Browser** · From `web/`, run `npx playwright install chromium` once, then `npm run verify:demo` for unit tests, type checking, static export and [browser journeys](web/tests/e2e/inline.spec.ts).
 
-[Contribute](.github/CONTRIBUTING.md) · [Support](.github/SUPPORT.md) · [Security](SECURITY.md) · [Apache 2.0](LICENSE) · [Notice](NOTICE)
+[Documentation](docs/README.md) · [Contribute](.github/CONTRIBUTING.md) · [Support](.github/SUPPORT.md) · [Security](.github/SECURITY.md) · [Apache 2.0](LICENSE) · [Notice](NOTICE)

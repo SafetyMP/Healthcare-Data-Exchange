@@ -123,7 +123,7 @@ Reopen with `proceed` and a new mandate scope before spawning parallel child tra
 | `negotiate` | Edits under `specs/` only until `proceed` |
 | `proceed` / `execute` | Implement within mandate scope; verify before claiming done |
 
-Precedence: `~/.cursor/specs/constitution.md`, then this file, then `docs/product-mandate.md`.
+Precedence: `~/.cursor/specs/constitution.md`, then this file, then `docs/reference/product-mandate.md`.
 
 ---
 

@@ -7,8 +7,8 @@ uses HAPI FHIR EU/US cells, OPA, and OPAL. Neither mode is a production exchange
 a clinical record system, or a replacement for Medplum or HAPI FHIR.
 
 Start with the user's current scope and this contract. Read the
-[agent guide](docs/agent-guide.md) for task-specific files, setup, routes, and checks;
-read the [factory overlay](docs/factory-overlay.md) for applicable corporate/site
+[agent guide](docs/maintainers/agent-guide.md) for task-specific files, setup, routes, and checks;
+read the [factory overlay](docs/maintainers/factory-overlay.md) for applicable corporate/site
 handoff and digest boundaries. This root contract also covers all four services;
 there are no `services/*/AGENTS.md` files.
 

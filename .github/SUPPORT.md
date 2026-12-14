@@ -13,7 +13,7 @@ backend. Identify which mode you are using when asking for help.
 | Report incorrect behavior | [Bug report](https://github.com/SafetyMP/Healthcare-Data-Exchange/issues/new?template=bug_report.yml) |
 | Suggest an improvement | [Feature request](https://github.com/SafetyMP/Healthcare-Data-Exchange/issues/new?template=feature_request.yml) |
 | Ask a usage or design question | [Question](https://github.com/SafetyMP/Healthcare-Data-Exchange/issues/new?template=question.yml) |
-| Report a vulnerability | [Private security report](https://github.com/SafetyMP/Healthcare-Data-Exchange/security/advisories/new), following [SECURITY.md](../SECURITY.md) |
+| Report a vulnerability | [Private security report](https://github.com/SafetyMP/Healthcare-Data-Exchange/security/advisories/new), following [SECURITY.md](SECURITY.md) |
 
 ## Browser-demo troubleshooting
 

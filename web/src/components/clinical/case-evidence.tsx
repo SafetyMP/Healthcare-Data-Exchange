@@ -1,5 +1,7 @@
 "use client";
 
+import { SourceTrace } from "./source-trace";
+
 import { useState } from "react";
 import type { CredentialProfile } from "@/lib/api";
 import { projectFields } from "@/lib/packet-projection";
@@ -29,7 +31,7 @@ export function PublicationCheck() {
   }
   return <div className={styles.publication}>
     <p>Historical comparison. A digest is a fingerprint of the rule files. This exercise compares the July 19, 2026 publication with a later release on December 13, 2026. It does not query a live receiver.</p>
-    <p><a href={publication.stampUrl}>July publication record</a> · <a href={publication.pointerUrl}>July mirror record</a> · <a href={publication.decemberUrl}>December publication record</a></p>
+    <p><a target="_blank" rel="noopener noreferrer" href={publication.stampUrl}>July publication record</a> · <a target="_blank" rel="noopener noreferrer" href={publication.pointerUrl}>July mirror record</a> · <a target="_blank" rel="noopener noreferrer" href={publication.decemberUrl}>December publication record</a></p>
     <p><strong>July 2026 SHA-256</strong> <code>{publication.published}</code></p>
     <label>Candidate bundle digest<input spellCheck={false} value={candidate} onChange={event => { setCandidate(event.target.value); setResult(""); }} /></label>
     <div className={styles.actions}><button className={styles.primary} type="button" onClick={compare}>Compare digest</button>
@@ -144,15 +146,16 @@ export function CaseEvidence({ scenario, route, appendix = false }: { scenario: 
       {held && <p className={styles.kicker}>Held request · Hypothetical policy evaluation</p>}
       {route.stage === "consent" && <><h2>Which access rule applies?</h2><p>In the connected system, a gateway checks the team’s credentials to establish who is asking and from which region. Its rule evaluator, Open Policy Agent (OPA), checks the reason for the request, the region and Anna’s consent for that use. OPAL delivers consent changes to the evaluator separately from rule updates.</p>
         <p className={guide.observation}><strong>{trialLabel} {active.status}.</strong> {held ? "This trial models a read by" : "Requester"} {scenario.requester} for {scenario.purpose} with consent {active.granted ? "granted" : "withheld"}. {active.reason}</p>
-        <a href={root + "services/gateway/internal/requester/requester.go"}>Caller context</a> · <a href={root + "policy/authz.rego"}>OPA rule</a> · <a href={root + "web/src/lib/demo.ts"}>Browser fixture</a></>}
+        <a target="_blank" rel="noopener noreferrer" href={root + "services/gateway/internal/requester/requester.go"}>Caller context</a> · <a target="_blank" rel="noopener noreferrer" href={root + "policy/authz.rego"}>OPA rule</a> · <a target="_blank" rel="noopener noreferrer" href={root + "web/src/lib/demo.ts"}>Browser fixture</a></>}
       {route.stage === "fields" && <><h2>Which fields fit this packet?</h2><p>FHIR is a standard for organizing and exchanging health records. After an allowed check, the connected gateway retrieves a Patient record from its home region and returns the fields allowed by policy. The field manifest lists the pieces the steward proposes to share.</p>
         <p className={guide.observation}><strong>{held ? "Held at the desk · 0 fields staged" : `${requestedFields[scenario.purpose].length} requested · ${active.fields.length} authorized`}</strong><br/>{packetDescription(scenario.purpose, active, route.plan)}</p>
         <FieldManifest key={manifestKey} receipt={active} purpose={scenario.purpose} plan={route.plan}/>
-        <a href={root+"services/gateway/internal/handlers/handlers.go"}>Gateway read</a> · <a href={root+"services/gateway/internal/fhir/client.go"}>Field filter</a> · <a href={root+"fhir/samples/eu/patient-eu-001.json"}>Patient fixture</a></>}
+        <a target="_blank" rel="noopener noreferrer" href={root+"services/gateway/internal/handlers/handlers.go"}>Gateway read</a> · <a target="_blank" rel="noopener noreferrer" href={root+"services/gateway/internal/fhir/client.go"}>Field filter</a> · <a target="_blank" rel="noopener noreferrer" href={root+"fhir/samples/eu/patient-eu-001.json"}>Patient fixture</a></>}
       {route.stage === "receiver" && <><h2>What can the steward sign?</h2><p className={guide.observation}><strong>{held ? "Desk decision · hold." : `Browser ${active.status}.`}</strong> {packetDescription(scenario.purpose, active, route.plan)}</p>
         <p>No authenticated read, receiver timestamp or delivery acknowledgment exists for Anna’s case. A browser receipt shows how the simulation responded. To confirm enforcement, compare the time Anna changed consent with the time each receiving system checked the same request, and inspect the fields it returned.</p>
-        <p>The linked test runs the connected services and checks one gateway after a research withdrawal and grant for a different synthetic record, patient-eu-002. <a href={root+"scripts/demo.sh"}>Gateway probe</a> · <a href={root+"docs/adr/0008-opal-consent-sync.md"}>Consent distribution</a></p></>}
-      {route.stage === "publication" && <><h2>Which rule bundle was published?</h2><p>Publication answers which rules were made available. A receiving gateway must be checked separately to establish which rules and consent data it used.</p><PublicationCheck/><a href={root + "scripts/sync-policy-repo.sh"}>Policy sync script</a> · <a href="https://github.com/SafetyMP/healthcare-policy#opal-bundle">Published policy mirror</a> · <a href="https://www.openpolicyagent.org/docs/management-status">OPA instance status</a></>}
-    </section><footer className={styles.techFooter}>{!appendix && <a href={back}>Return to {scenario.label.toLowerCase()}</a>}<a href={href(route.stage)}>Permalink to this stage and trial</a>{route.mirror && <a href="https://github.com/SafetyMP/healthcare-policy#follow-a-research-access-request">Return to the policy mirror case</a>}</footer>
+        <p>The linked test runs the connected services and checks one gateway after a research withdrawal and grant for a different synthetic record, patient-eu-002. <a target="_blank" rel="noopener noreferrer" href={root+"scripts/demo.sh"}>Gateway probe</a> · <a target="_blank" rel="noopener noreferrer" href={root+"docs/adr/0008-opal-consent-sync.md"}>Consent distribution</a></p></>}
+      {route.stage === "publication" && <><h2>Which rule bundle was published?</h2><p>Publication answers which rules were made available. A receiving gateway must be checked separately to establish which rules and consent data it used.</p><PublicationCheck/><a target="_blank" rel="noopener noreferrer" href={root + "scripts/sync-policy-repo.sh"}>Policy sync script</a> · <a target="_blank" rel="noopener noreferrer" href="https://github.com/SafetyMP/healthcare-policy#opal-bundle">Published policy mirror</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.openpolicyagent.org/docs/management-status">OPA instance status</a></>}
+    </section><footer className={styles.techFooter}>{!appendix && <a href={back}>Return to {scenario.label.toLowerCase()}</a>}<a href={href(route.stage)}>Permalink to this stage and trial</a>{route.mirror && <a target="_blank" rel="noopener noreferrer" href="https://github.com/SafetyMP/healthcare-policy#follow-a-research-access-request">Return to the policy mirror case</a>}</footer>
+    <SourceTrace project="exchange" />
   </article>;
 }
