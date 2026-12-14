@@ -8,7 +8,60 @@ async function audit(page: Page) {
 }
 
 if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+  for (const suffix of ["", "/appendix"]) {
+    test("staged fields never cross request boundaries in the same tab " + (suffix || "legacy"), async ({ page }) => {
+      const stage = page.getByRole("button", { name: "Stage field preview" });
+      const preview = page.getByLabel("Staged JSON");
+      const research = "./#technical/research/granted/fields/selected/plan-requested" + suffix;
+      for (const purpose of ["treatment", "derivative"]) {
+        await page.goto(research);
+        await expect(page.getByRole("heading", { name: "Trace the research request" })).toBeVisible();
+        await expect(preview).toHaveCount(0);
+        await stage.click();
+        await expect(preview).toContainText("1985-03-12");
+        await page.goto("./#technical/" + purpose + "/granted/fields/selected/plan-requested" + suffix);
+        await expect(page.getByRole("heading", { name: "Trace the " + purpose + " request" })).toBeVisible();
+        await expect(stage).toBeDisabled();
+        await expect(preview).toHaveCount(0);
+        await expect(page.getByRole("region", { name: "Field manifest" })).not.toContainText(/1985-03-12|patient-eu-001/);
+        if (purpose === "derivative") {
+          await page.getByRole("checkbox", { name: /name/i }).uncheck();
+          await expect(stage).toBeEnabled();
+          await stage.click();
+          expect(Object.keys(JSON.parse(await preview.innerText())).sort()).toEqual(["id", "resourceType"]);
+        }
+      }
+      // The effective grant remains true. Changing the selected trial still invalidates the preview.
+      await page.goto(research);
+      await stage.click();
+      await expect(preview).toContainText("1985-03-12");
+      await page.goto("./#technical/research/withheld/fields/opposite/plan-requested" + suffix);
+      await expect(page.getByRole("link", { name: /Opposite consent/ })).toHaveAttribute("aria-current", "true");
+      await expect(preview).toHaveCount(0);
+      await expect(stage).toBeEnabled();
+    });
+  }
   for (const width of [360, 1280]) {
+    test("bookmarked training cases have a direct return to the correct role at " + width, async ({ page }) => {
+      await page.setViewportSize({ width, height: 820 });
+      for (const [path, role, other] of [
+        ["#recipient-followup", "disclosure", "First-disclosure case"],
+        ["#technical/research/granted/fields/selected/plan-hold", "disclosure", "← Return to the selected privacy case"],
+        ["#shift-handoff", "operator", "Operator file D"],
+        ["#operator-guide/d/escalate/gateway", "operator", "Return to the operator case"],
+      ]) {
+        await page.goto("./" + path);
+        const back = page.getByRole("link", { name: role === "operator" ? "Back to access review" : "Back to sharing requests", exact: true });
+        await expect(page.getByRole("link", { name: other, exact: true })).toBeVisible();
+        await expect(back).toHaveAttribute("href", "#" + role);
+        await expect(back).toBeInViewport();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        await back.click();
+        await expect(page).toHaveURL(new RegExp("#" + role + "$"));
+        const target = role === "operator" ? "policy" : "exchange";
+        await expect(page.locator('[data-case-opening="' + target + '"] h1')).toBeFocused();
+      }
+    });
     test("profile evidence links return directly to the correct role at " + width, async ({ page }) => {
       await page.setViewportSize({ width, height: 820 });
       for (const [path, role, label] of [

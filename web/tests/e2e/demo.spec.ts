@@ -203,10 +203,15 @@ test.describe("Static synthetic demo", () => {
   test("publication evidence compares recorded digests without claiming recipient activation", async ({ page }) => {
     await page.goto("./#policy-provenance");
     await page.getByRole("button", { name: "Compare digest" }).click();
-    await expect(page.getByText(/Matches the published bundle digest/)).toBeVisible();
-    await page.getByRole("button", { name: "Load working digest" }).click();
+    await expect(page.getByText(/Matches the July 19, 2026 publication/)).toBeVisible();
+    await page.getByRole("button", { name: "Load December publication" }).click();
     await page.getByRole("button", { name: "Compare digest" }).click();
-    await expect(page.getByText(/Matches the canonical working tree only/)).toBeVisible();
+    await expect(page.getByLabel("Candidate bundle digest")).toHaveValue("94be0d042e91e06c2c02e392851babf74bdf0b3522fae007ccd9b8c3f71fc241");
+    await expect(page.getByText(/Matches the December 13, 2026 publication/)).toBeVisible();
+    await expect(page.getByText(/working tree only/)).toHaveCount(0);
+    await page.getByLabel("Candidate bundle digest").fill("a".repeat(64));
+    await page.getByRole("button", { name: "Compare digest" }).click();
+    await expect(page.getByText(/No match in these two historical publications/)).toBeVisible();
   });
 
   test("pilot worksheet distinguishes staffing value, shortfall and incomplete inputs", async ({ page }) => {

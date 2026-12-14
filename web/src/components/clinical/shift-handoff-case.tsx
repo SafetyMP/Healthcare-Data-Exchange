@@ -18,7 +18,7 @@ export function ShiftHandoffCase() {
   return <div className={base.casePage}>
     <header className={base.masthead}>
       <span><ArrowRightLeft aria-hidden="true" /> Healthcare Data Exchange</span>
-      <nav aria-label="Related exercises"><a href="#research-request">Privacy desk</a><a href="#operator/d">Operator file D</a></nav>
+      <nav aria-label="Related exercises"><a href="#operator">Back to access review</a><a href="#research-request">Privacy desk</a><a href="#operator/d">Operator file D</a></nav>
     </header>
     <div className={base.caseBody}>
       <header className={styles.intro}>

@@ -51,7 +51,7 @@ export function OperatorGuide({ route, appendix = false }: { route: OperatorRout
       </>}
       {route.stage === "mirror" && <>
         <p>The policy mirror is the copy that OPAL watches for rule changes. A Git commit identifies a revision. A SHA-256 digest is a fingerprint of the rule files in that revision.</p>
-        <p className={guide.observation}>The canonical publication stamp names <code>e46ea110</code>. The mirror’s pointer names <code>1808fa17</code>. Both record the same July 19 bundle digest, <code>69ef166e…766309</code>. This is evidence about the rule files available to receivers.</p>
+        <p className={guide.observation}>In the historical July 19, 2026 example, the canonical publication stamp names <code>e46ea110</code>. The mirror’s pointer names <code>1808fa17</code>. Both records show the same historical digest, <code>69ef166e…766309</code>. The December publication below has a different fingerprint.</p>
         <p><a href={stamp}>Canonical publication stamp</a> · <a href={pointer}>Mirror revision and digest</a> · <a href={implementation + "scripts/check-portfolio-cross-repo.sh#L29-L47"}>Cross-repository content check</a></p>
         <details><summary>Compare bundle fingerprints</summary><PublicationCheck /></details>
       </>}

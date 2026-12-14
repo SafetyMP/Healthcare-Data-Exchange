@@ -127,8 +127,8 @@ export function OperatorCasePage({ route }: { route: OperatorRoute }) {
       previousScreen.current = route.guide;
       const heading = area.current?.querySelector("h1");
       heading?.setAttribute("tabindex", "-1");
-      heading?.focus();
-      heading?.scrollIntoView({ block: "start" });
+      heading?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
     }
   }, [route.guide]);
   return <div ref={area} className={styles.shell}>
