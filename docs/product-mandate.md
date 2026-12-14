@@ -2,14 +2,14 @@
 
 **Status:** Current product and contribution scope
 
-**Updated:** November 22, 2026
+**Updated:** December 13, 2026
 
 **Try it:** [Research consent case](https://safetymp.github.io/Healthcare-Data-Exchange/)
 
 ## Purpose
 
 Help people understand how consent, requesting-team permissions, purpose, and
-regional restrictions combine to determine access to healthcare data. The public case follows a named research request, replays patient events and compares proposed pilot costs with usable review capacity.
+regional restrictions combine to determine access to healthcare data. Compare the work three teams could complete using different packets. Replay a withdrawal and decide whether the privacy officer should open an inquiry. The pilot worksheet lets an operations director estimate capacity under explicit assumptions.
 
 The browser experience is the first entry point. A separate local reference
 backend uses FHIR R4, HAPI stores, a Go gateway, OPA, and OPAL to investigate service
@@ -38,7 +38,7 @@ not deliver care, manage real consent, or process their records.
 
 ## Core experience
 
-1. Review Anna Mueller’s research, US treatment or limited secondary-use request.
+1. Compare a blanket hold, individual checks and a narrowed packet. Choose a request to trace Anna Mueller’s research, US treatment or limited secondary use.
 2. Predict the decision, check the request and replay the patient’s grant or withdrawal. Compare fields and discuss what the browser receipt can establish.
 3. Carry the same request and selected consent into the technical guide. Compare an alternate consent trial, inspect fields and compare published policy evidence.
 4. As operations director, enter volume, time, rate and pilot cost, choose an option and identify what would justify expansion.
@@ -90,5 +90,5 @@ backend retains development credentials, stubs, and its documented threat model.
 Future work should address an observed user need and define how its result will be
 assessed. Production exchange, regulatory authorization, provider integration, and
 broader deployment require their own scope and evidence; they are not implied by
-this demo. See the [roadmap](roadmap.md) for proposed work and
+this demo. See the [roadmap](operations/roadmap.md) for proposed work and
 [architecture](architecture/overview.md) for current implementation boundaries.

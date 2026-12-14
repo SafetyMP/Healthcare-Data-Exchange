@@ -9,6 +9,7 @@ import { resetSelectedPatient } from "./patient-selector";
 import { requesterPresets, resetAccessContext } from "./use-access-context";
 import { ArrowRightLeft, ClipboardList, FileText, Users } from "lucide-react";
 import styles from "./pilot-case.module.css";
+import { DisclosureQueue, IncidentTimeline } from "./decision-room";
 import { ShiftHandoffCase } from "./shift-handoff-case";
 import { OperatorCasePage } from "./operator-case";
 import { RecipientFollowupCase } from "./recipient-followup-case";
@@ -54,6 +55,8 @@ function subscribeRoute(listener: () => void) {
 
 export function CasePage() {
   const hash = useSyncExternalStore(subscribeRoute, () => window.location.hash, () => "");
+  if (!hash || hash === "#disclosure" || hash === "#main-content") return <DisclosureQueue />;
+  if (hash === "#operator") return <IncidentTimeline />;
   if (hash === "#shift-handoff") return <ShiftHandoffCase />;
   const operator = parseOperatorRoute(hash);
   if (operator) return <OperatorCasePage route={operator} />;
@@ -78,6 +81,10 @@ function DisclosureCase({ hash }: { hash: string }) {
   const previousSection = useRef("");
   useEffect(() => {
     const section = hash.split("/")[0];
+    if (!previousSection.current && section === "#research-request") {
+      document.getElementById("request-overview")?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
     if (section === "#pilot-costs" || (section === "#research-request" && previousSection.current === "#pilot-costs")) {
       const target = document.getElementById(section.slice(1));
       target?.focus({ preventScroll: true });
@@ -105,7 +112,7 @@ function DisclosureCase({ hash }: { hash: string }) {
   const toEvidence = (stage: CaseStage) => caseLink(scenario.purpose, consent ?? scenario.purpose !== "research", stage, "selected", route.mirror, plan);
   return <div className={styles.casePage}>
     <header className={styles.masthead}><span><ArrowRightLeft aria-hidden="true" /> Healthcare Data Exchange</span>
-      <nav aria-label="Case sections"><a href={caseHash("research-request", scenario.purpose, route.technical ? route.granted : consent ?? undefined, route.technical ? route.plan : plan)}>Privacy desk</a>
+      <nav aria-label="Case sections"><a href="#disclosure">All three requests</a><a href={caseHash("research-request", scenario.purpose, route.technical ? route.granted : consent ?? undefined, route.technical ? route.plan : plan)}>Privacy desk</a>
         {!route.technical && <a href={caseHash("pilot-costs", scenario.purpose, consent ?? undefined, plan)}>Pilot costs</a>}
         <a href={route.technical ? caseLink(scenario.purpose, route.granted, route.stage, route.trial, route.mirror, route.plan) : toEvidence("consent")}>Technical evidence</a>
         <a href="#operator">Exchange operator case</a></nav></header>
@@ -113,7 +120,7 @@ function DisclosureCase({ hash }: { hash: string }) {
       <div hidden={route.technical}>
         <header className={styles.opening} data-case-opening="exchange">
           <div><p className={styles.kicker}>Exchange data steward · {purposeLabels[scenario.purpose]} · Synthetic case</p>
-            <h1>{intro.title}</h1>
+            <h1 id="request-overview" tabIndex={-1}>{intro.title}</h1>
             <p>{intro.need} {intro.cost}</p>
             <p>You review requests between organizations. Check Anna’s consent and the team’s purpose. Which fields would you prepare, if any?</p>
             <div className={styles.openingActions}>

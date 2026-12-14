@@ -8,12 +8,12 @@ backend. Identify which mode you are using when asking for help.
 | Need | Start here |
 |---|---|
 | Explore consent, requesting teams and regional access | [Live demo](https://safetymp.github.io/Healthcare-Data-Exchange/) → **Privacy desk intake** |
-| Run the browser demo or live-gateway frontend locally | [Frontend guide](web/README.md) |
-| Understand scope and architecture | [Documentation index](docs/README.md) |
+| Run the browser demo or live-gateway frontend locally | [Frontend guide](../web/README.md) |
+| Understand scope and architecture | [Documentation index](../docs/README.md) |
 | Report incorrect behavior | [Bug report](https://github.com/SafetyMP/Healthcare-Data-Exchange/issues/new?template=bug_report.yml) |
 | Suggest an improvement | [Feature request](https://github.com/SafetyMP/Healthcare-Data-Exchange/issues/new?template=feature_request.yml) |
 | Ask a usage or design question | [Question](https://github.com/SafetyMP/Healthcare-Data-Exchange/issues/new?template=question.yml) |
-| Report a vulnerability | [Private security report](https://github.com/SafetyMP/Healthcare-Data-Exchange/security/advisories/new), following [SECURITY.md](SECURITY.md) |
+| Report a vulnerability | [Private security report](https://github.com/SafetyMP/Healthcare-Data-Exchange/security/advisories/new), following [SECURITY.md](../SECURITY.md) |
 
 ## Browser-demo troubleshooting
 

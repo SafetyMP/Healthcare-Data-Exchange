@@ -2,9 +2,9 @@
 
 [**Open the live demo**](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Product scope](../docs/product-mandate.md) · [Repository guide](../README.md)
 
-The public case follows a study coordinator’s request for Anna Mueller’s record. The steward compares purpose-specific consent and field decisions. The exchange operations director compares pilot cost and capacity. The compact technical view keeps the selected request, consent trial and implementation stage in its link.
+The [disclosure queue](../docs/exchange-operations.md#compare-three-requests) compares three requests for Anna Mueller’s record and counts which tasks the proposed fields support. Choose **Review a single request** to open the detailed desk. The steward compares purpose-specific consent and field decisions. The exchange operations director compares pilot cost and capacity. The compact technical view keeps the selected request, consent trial and implementation stage in its link.
 
-The operator case asks what the privacy officer can say after Anna withdraws research permission. Compare four receiver files for the same request. Follow the selected file and decision into the technical guide, then return or reload its link to resume. All receiver evidence is synthetic. [Operator case](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Operator guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide)
+The operator case asks what the privacy officer can say after Anna withdraws research permission. Compare the latest response with the full shift, then choose **Compare four shift files** to review other responses for the same request. Follow the selected file and decision into the technical guide, then return or reload its link to resume. All receiver evidence is synthetic. [Operator case](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Operator guide](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide)
 
 The existing stack is **Next.js 16.4.6, React, TypeScript, and Tailwind CSS**. Use
 **Node.js 22** and **npm 10.9.2–10.x**, matching [package.json](package.json).
@@ -170,7 +170,7 @@ Only `web/out` is uploaded. Backend services, local credentials, and service dat
 are not part of this artifact. The public URL is
 [https://safetymp.github.io/Healthcare-Data-Exchange/](https://safetymp.github.io/Healthcare-Data-Exchange/).
 Use the workflow run and the published site to distinguish a successful build
-from a successful deployment. See [maintainer settings](../docs/maintainer-github-settings.md)
+from a successful deployment. See [maintainer settings](../docs/maintainers/maintainer-github-settings.md)
 for repository configuration.
 
 ## Local gateway and compatibility routes
@@ -191,4 +191,4 @@ for repository configuration.
 - [`tests/`](tests/): unit and browser regression coverage.
 
 The product brief and change evidence live in [docs](../docs/README.md). Follow
-[CONTRIBUTING.md](../CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md) for changes.
+[CONTRIBUTING.md](../.github/CONTRIBUTING.md) and [AGENTS.md](../AGENTS.md) for changes.

@@ -168,5 +168,5 @@ separate observations. Preserve certification and production-readiness limits.
 The two matching `llms.txt` files provide a small public reading index. This is a
 supplemental emerging proposal, not a search-engine standard or a guarantee of
 indexing, ranking, model ingestion, or citations. See
-[discovery documentation](discoverability.md). It supplements navigable human
+[discovery documentation](maintainers/discoverability.md). It supplements navigable human
 documentation; it does not replace it or authorize agent actions.

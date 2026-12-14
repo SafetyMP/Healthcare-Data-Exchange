@@ -9,8 +9,8 @@ export type SiteRoute = typeof SITE_ROUTES[number];
 
 const pages: Record<SiteRoute, { title: string; description: string; liveDescription: string }> = {
   "/": {
-    title: "Research consent and pilot case",
-    description: "Decide how a study team can use Anna’s synthetic record. Review recipient replies after a withdrawal, compare field-level release and explore the case for a shadow pilot.",
+    title: "Disclosure and withdrawal decisions",
+    description: "Compare three requests for one synthetic patient, try a narrower packet and decide when to investigate a read after consent changes.",
     liveDescription: "Local gateway reference for synthetic patient access, purpose-specific consent and regional sharing rules. Requires the separate reference backend.",
   },
   "/patients": {
@@ -86,7 +86,7 @@ export function siteStructuredData() {
         "@id": `${SITE_URL}#application`,
         name: SITE_NAME,
         url: SITE_URL,
-        description: "A browser-local research consent and pilot case with selected-request trials, field manifests and policy publication evidence. A separate FHIR, OPA and OPAL backend reference is available in the source repository. Not a production health-information exchange or a clinical system.",
+        description: "A browser-local disclosure and withdrawal exercise with selected-request trials, field manifests and policy publication evidence. A separate FHIR, OPA and OPAL backend reference is available in the source repository. Not a production health-information exchange or a clinical system.",
         applicationCategory: "EducationalApplication",
         operatingSystem: "Web browser",
         isAccessibleForFree: true,

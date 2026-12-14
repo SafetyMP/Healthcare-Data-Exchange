@@ -1,6 +1,6 @@
 # Repository settings for maintainers
 
-[repository-metadata.json](../.github/repository-metadata.json) records the
+[repository-metadata.json](../../.github/repository-metadata.json) records the
 intended description, homepage and topics. Apply these values to GitHub's About
 settings, then read them back. They describe the guided synthetic demo and
 separate reference backend without implying certification or production use.
@@ -18,7 +18,7 @@ separate reference backend without implying certification or production use.
   commit or release in reproducible citations.
 
 See [discovery implementation and sources](discoverability.md) and
-[asset maintenance](assets/README.md). GitHub settings and public-page checks
+[asset maintenance](../assets/README.md). GitHub settings and public-page checks
 are separate from source validation.
 
 ## Security and branch protection
@@ -48,7 +48,7 @@ schedules are retained.
 ### Solo-maintainer exception
 
 With `@SafetyMP` as the only write-access maintainer, required approving reviews
-are zero and Code Owner approval enforcement is off. [CODEOWNERS](../.github/CODEOWNERS)
+are zero and Code Owner approval enforcement is off. [CODEOWNERS](../../.github/CODEOWNERS)
 still routes ownership. Independent task review and CI remain necessary; the
 maintainer cannot approve their own PR. When a second write-access maintainer
 is added, restore one required approving review and Code Owner enforcement.
@@ -57,12 +57,12 @@ Do not weaken PR, status, linear-history or administrator protections.
 ## Publishing and releases
 
 Use a focused branch and PR describing concrete behavior, evidence and limits.
-Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for mode-specific checks. Merge after
+Follow [CONTRIBUTING.md](../../.github/CONTRIBUTING.md) for mode-specific checks. Merge after
 applicable checks pass, then verify the exact merged commit's Pages deployment
 and public assets. A green PR build alone is not deployment proof.
 
 The latest release observed on 2026-11-14 is `v0.5.0`, published 2026-07-19.
-Current demo and repository work is **Unreleased** in the [changelog](../CHANGELOG.md).
+Current demo and repository work is **Unreleased** in the [changelog](../evidence/CHANGELOG.md).
 Do not retag the historical release or imply it includes current main. A new
 release needs its own reviewed notes and explicit release scope.
 

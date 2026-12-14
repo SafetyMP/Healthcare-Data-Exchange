@@ -22,6 +22,7 @@ test.describe("Static synthetic demo", () => {
   test("a phone reviewer can reach the request from the brief without choosing an outcome", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("./");
+    await page.getByRole("link", { name: "Review a single request" }).press("Enter");
     const review = page.getByRole("button", { name: "Review request DX-105" });
     await expect(review).toBeInViewport({ ratio: 1 });
     await review.press("Enter");
@@ -90,7 +91,7 @@ test.describe("Static synthetic demo", () => {
   test("a consent event changes the research packet while the original request and plan stay fixed", async ({ page }) => {
     const calls: string[] = [];
     page.on("request", request => { if (new URL(request.url()).pathname.split("/").includes("api")) calls.push(request.url()); });
-    await page.goto("./");
+    await page.goto("./#research-request");
     const intake = page.getByRole("region", { name: "Access request intake" });
     const prepare = intake.getByRole("button", { name: "Prepare requested fields", exact: true });
     await prepare.click();
@@ -129,7 +130,7 @@ test.describe("Static synthetic demo", () => {
   });
 
   test("steward can narrow a cross-region packet or hold it and inspect the distinct receiver evidence", async ({ page }) => {
-    await page.goto("./");
+    await page.goto("./#research-request");
     const intake = page.getByRole("region", { name: "Access request intake" });
     await intake.getByRole("radio", { name: "US secondary use", exact: true }).check();
     const evidence = intake.getByRole("link", { name: "Inspect this request’s field evidence" });
@@ -407,6 +408,7 @@ test.describe("Static synthetic demo", () => {
     await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#main-content")).toBeFocused();
+    await page.getByRole("link", { name: "Review a single request" }).press("Enter");
     const plan = page.getByRole("button", { name: "Prepare identifiers only", exact: true });
     await plan.focus();
     await page.keyboard.press("Space");

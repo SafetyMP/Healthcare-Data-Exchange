@@ -98,3 +98,23 @@ function ShellContent({ nav, children }: Props) {
     </div>
   );
 }
+
+// Preserve the case fragment when skipping navigation on the static site.
+export function SkipToMain() {
+  return (
+    <a
+      href="#main-content"
+      onClick={event => {
+        const main = document.getElementById("main-content");
+        if (main) {
+          event.preventDefault();
+          main.focus();
+          main.scrollIntoView({ block: "start" });
+        }
+      }}
+      className="fixed left-4 top-4 z-[100] -translate-y-[150%] rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+    >
+      Skip to main content
+    </a>
+  );
+}

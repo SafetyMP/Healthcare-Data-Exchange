@@ -41,7 +41,7 @@ project has no formal response SLA.
 ## Explicit limitations
 
 The reference backend is not production hardened. The
-[threat model](docs/adr/0000-threat-model.md), [roadmap](docs/roadmap.md) and
+[threat model](docs/adr/0000-threat-model.md), [roadmap](docs/operations/roadmap.md) and
 [OPAL hardening profile](config/opal-hardening.yaml) distinguish implemented controls
 from gaps. Known limitations include:
 

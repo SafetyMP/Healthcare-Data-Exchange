@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AppShell } from "@/components/layout/app-shell";
+import { AppShell, SkipToMain } from "@/components/layout/app-shell";
 import { chexNav } from "@/lib/navigation";
 import { IS_PUBLIC_DEMO, pageMetadata, SITE_URL, siteStructuredData } from "@/lib/site";
 
@@ -20,12 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body className="min-h-full bg-background text-foreground">
         {IS_PUBLIC_DEMO && <script id="site-structured-data" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(siteStructuredData()).replace(/</g, "\\u003c") }} />}
-        <a
-          href="#main-content"
-          className="fixed left-4 top-4 z-[100] -translate-y-[150%] rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-        >
-          Skip to main content
-        </a>
+        <SkipToMain />
         <Providers>
           <AppShell productName="Healthcare Data Exchange" eyebrow="SafetyMP OSS" nav={chexNav}>
             {children}
