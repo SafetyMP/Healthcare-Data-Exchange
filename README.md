@@ -34,7 +34,7 @@ npm run build:demo
 npm run preview:demo
 ```
 
-Open [the local demo](http://127.0.0.1:3100/Healthcare-Data-Exchange/).
+Open `/Healthcare-Data-Exchange/` on the preview server at `127.0.0.1:3100`.
 See [web development](web/README.md) for mode and test setup.
 
 ## Run the reference backend

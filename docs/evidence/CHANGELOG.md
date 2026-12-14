@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-13
+
+### Decisions for exchange and privacy teams
+
+- Compare three requests for information. Check which tasks can proceed when the exchange leaves out a name.
+- Review access after a withdrawal. The latest refusal can hide an earlier disclosure.
+- Open the [documentation index](../README.md) for operations, architecture and verification material.
+
 ### Added
 
 - Guided synthetic browser demo on GitHub Pages, with nine checkpoints for consent, requesting-team identity, regional blocking and limited derivative access ([#179](https://github.com/SafetyMP/Healthcare-Data-Exchange/pull/179), [#180](https://github.com/SafetyMP/Healthcare-Data-Exchange/pull/180), [#181](https://github.com/SafetyMP/Healthcare-Data-Exchange/pull/181)).
