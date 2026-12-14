@@ -99,4 +99,4 @@ not features established by the browser demo. The [ADRs](../adr/) preserve the
 decision record; each document's status and implementation limits still matter.
 
 See also [data flows](data-flows.md), [compliance and evidence boundaries](compliance-mapping.md),
-and the [reference index](../references.md).
+and the [reference index](../reference/references.md).

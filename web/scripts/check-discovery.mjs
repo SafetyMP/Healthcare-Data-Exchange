@@ -9,7 +9,7 @@ const root = resolve(process.argv[2] ?? fileURLToPath(new URL("../out", import.m
 const base = "https://safetymp.github.io/Healthcare-Data-Exchange/";
 const routes = ["", "patients", "consent", "identity", "activity", "ai-triage"];
 const expectedTitles = [
-  "Healthcare Data Exchange | Research consent and pilot case",
+  "Healthcare Data Exchange | Disclosure and withdrawal decisions",
   "Patient access | Healthcare Data Exchange",
   "Consent management | Healthcare Data Exchange",
   "Identity matching | Healthcare Data Exchange",

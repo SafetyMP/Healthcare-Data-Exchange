@@ -6,16 +6,16 @@
 > implementation mandate. The commands, activation steps, dates, and authority
 > examples below are retained for provenance, not instructions for new work.
 
-**Status:** Historical; superseded by the [current product scope](product-mandate.md)
-and [roadmap](roadmap.md) on November 14, 2026.
+**Status:** Historical; superseded by the [current product scope](../product-mandate.md)
+and [roadmap](../operations/roadmap.md) on November 14, 2026.
 
 Healthcare Data Exchange now leads with a guided synthetic browser demo of consent,
 requesting-team permissions, and regional access, alongside a separate local
-reference backend. See the [repository overview](../README.md) and
-[documentation index](README.md) for current capabilities and setup.
+reference backend. See the [repository overview](../../README.md) and
+[documentation index](../README.md) for current capabilities and setup.
 
-For new contributions or agent work, follow [CONTRIBUTING.md](../CONTRIBUTING.md)
-and [AGENTS.md](../AGENTS.md). Nothing in this historical plan reactivates archived
+For new contributions or agent work, follow [CONTRIBUTING.md](../../.github/CONTRIBUTING.md)
+and [AGENTS.md](../../AGENTS.md). Nothing in this historical plan reactivates archived
 runtimes, changes approval state, or authorizes deployment. Its legal and regulatory
 statements are dated design assumptions, not current legal guidance.
 

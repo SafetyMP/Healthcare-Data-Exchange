@@ -51,7 +51,7 @@ name, or a successful policy test does not demonstrate satisfaction of a legal
 obligation. Historical terms such as “Arch” and “proves” must be read in the context
 of that earlier design record, not as certification of the current application.
 
-The [reference index](../references.md) links the preserved bibliography and
+The [reference index](../reference/references.md) links the preserved bibliography and
 current implementation sources. [ADRs](../adr/) remain available as decision
 history; broader production proposals do not become implemented capabilities by
 appearing in an ADR.

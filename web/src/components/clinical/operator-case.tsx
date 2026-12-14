@@ -121,7 +121,7 @@ function CaseDesk({ route }: { route: OperatorRoute }) {
 
 export function OperatorCasePage({ route }: { route: OperatorRoute }) {
   const area = useRef<HTMLDivElement>(null);
-  const previousScreen = useRef(route.guide);
+  const previousScreen = useRef<boolean | null>(null);
   useEffect(() => {
     if (route.guide !== previousScreen.current) {
       previousScreen.current = route.guide;

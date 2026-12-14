@@ -4,6 +4,8 @@
 
 ## Business case
 
+- [Disclosure queue](https://safetymp.github.io/Healthcare-Data-Exchange/) compares three teams, their proposed packets and the tasks each packet supports.
+- [Withdrawal timeline](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) compares one denial with the complete synthetic shift.
 - [Privacy desk intake](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request) follows Anna Mueller’s research, treatment and derivative requests, the requesting team, purpose and patient consent.
 - [Pilot economics](https://safetymp.github.io/Healthcare-Data-Exchange/#pilot-costs) compares matched reviewer time, eligible volume and first-year cost.
 - [Selected request evidence](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/withheld/consent/selected) compares two synthetic consent trials and traces the authorized fields.
@@ -17,6 +19,6 @@
 - [Canonical policy](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/policy/authz.rego)
 - [Reference backend](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/docs/architecture/overview.md)
 - [Receiving-gateway probe](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/scripts/demo.sh)
-- [Contributing](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/CONTRIBUTING.md)
+- [Contributing](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/.github/CONTRIBUTING.md)
 
 Browser results are illustrative. Endpoint enforcement and timing require separate observations at each destination.

@@ -1,14 +1,14 @@
 # Healthcare Data Exchange roadmap
 
 **November 14, 2026 roadmap.** The table below describes the earlier guided
-workspace. For the current browser entry points, see the [research consent case](exchange-operations.md)
+workspace. For the current browser entry points, see the [research consent case](../exchange-operations.md)
 and [recipient follow-up](RECIPIENT-FOLLOWUP.md).
 
 The current direction is a guided synthetic experience that makes consent,
 requesting-team permissions, purpose, and regional restrictions understandable.
 The separate local FHIR/OPA/OPAL backend remains a reference for implementation
 experiments. Start with the [live demo](https://safetymp.github.io/Healthcare-Data-Exchange/)
-and [product scope](product-mandate.md).
+and [product scope](../product-mandate.md).
 
 This roadmap distinguishes delivered capabilities from proposed work. Proposals
 are not scheduled commitments or authorization to execute a study, integration,
@@ -18,12 +18,12 @@ publication campaign, or production rollout.
 
 | Capability | What is available | Source and evidence |
 |---|---|---|
-| Public browser demo | Static GitHub Pages workspace with four synthetic patients; no account or backend setup | [Frontend guide](../web/README.md), [Pages workflow](../.github/workflows/pages.yml) |
-| Patient access and consent | Search, purpose/team context, readable allowed/limited/blocked outcomes, grant/revoke and recheck | [Experience redesign](evidence/experience-redesign.md), [fixture adapter](../web/src/lib/demo.ts) |
-| Guided learning | Nine checkpoints across consent, separate treatment access, regional restrictions, limited sharing, and Activity | [Walkthrough design and checks](evidence/guided-walkthrough.md) |
-| Context and recovery | Patient/purpose/team continuity, browser history, pause/resume, reload, and reset | [Independent experience review](evidence/live-experience-review.md), [browser tests](../web/tests/e2e/) |
-| Supporting examples | Synthetic identifier matching and a fixed AI oversight demonstration | [Frontend routes](../web/README.md#local-gateway-and-compatibility-routes) |
-| Reference backend | EU/US HAPI stores, credential-bound gateway requests, OPA policy and OPAL consent distribution | [Architecture](architecture/overview.md), [backend checks](../README.md#verification-and-evidence) |
+| Public browser demo | Static GitHub Pages workspace with four synthetic patients; no account or backend setup | [Frontend guide](../../web/README.md), [Pages workflow](../../.github/workflows/pages.yml) |
+| Patient access and consent | Search, purpose/team context, readable allowed/limited/blocked outcomes, grant/revoke and recheck | [Experience redesign](../evidence/experience-redesign.md), [fixture adapter](../../web/src/lib/demo.ts) |
+| Guided learning | Nine checkpoints across consent, separate treatment access, regional restrictions, limited sharing, and Activity | [Walkthrough design and checks](../evidence/guided-walkthrough.md) |
+| Context and recovery | Patient/purpose/team continuity, browser history, pause/resume, reload, and reset | [Independent experience review](../evidence/live-experience-review.md), [browser tests](../../web/tests/e2e/) |
+| Supporting examples | Synthetic identifier matching and a fixed AI oversight demonstration | [Frontend routes](../../web/README.md#local-gateway-and-compatibility-routes) |
+| Reference backend | EU/US HAPI stores, credential-bound gateway requests, OPA policy and OPAL consent distribution | [Architecture](../architecture/overview.md), [backend checks](../../README.md#verification-and-evidence) |
 
 Delivered code and test coverage do not establish customer engagement, clinical
 usefulness, or real deployment safety. The browser demo uses simplified fixture
@@ -58,7 +58,7 @@ It records earlier phases, regulatory assumptions, and production-target proposa
 Those statements have not been adopted as current legal guidance or current
 implementation status by this rewrite.
 
-The [historical implementation plan](plan.md), [ADRs](adr/), and
-[delivery mandate history](../specs/MANDATE.md) remain available for provenance.
-For active work use [AGENTS.md](../AGENTS.md), [CONTRIBUTING.md](../CONTRIBUTING.md),
-and the [current product scope](product-mandate.md).
+The [historical implementation plan](../evidence/plan.md), [ADRs](../adr/), and
+[delivery mandate history](../../specs/MANDATE.md) remain available for provenance.
+For active work use [AGENTS.md](../../AGENTS.md), [CONTRIBUTING.md](../../.github/CONTRIBUTING.md),
+and the [current product scope](../product-mandate.md).

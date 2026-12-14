@@ -215,6 +215,9 @@ test.describe("Published experience review regressions", () => {
       await page.goto("./");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expectDocumentFits(page);
+      await page.getByRole("link", { name: "Review a single request" }).click();
+      await expect(page.getByRole("button", { name: "Review request DX-105" })).toBeVisible();
+      await expectDocumentFits(page);
       for (const selector of ["#research-request p", "#pilot-costs p"]) {
         expect(await page.locator(selector).first().evaluate((element) => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(14);
       }

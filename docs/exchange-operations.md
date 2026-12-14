@@ -1,4 +1,25 @@
-# Research consent and exchange operations
+# Exchange operations
+
+## Compare three requests
+
+[Compare three requests](https://safetymp.github.io/Healthcare-Data-Exchange/). Anna initially agrees to all three uses. Try reviewing each request, then leave her name out of the US clinician’s request. The team can now compare record numbers, but the list of names remains unchecked.
+
+| Review choice | Details prepared | Tasks with all requested information | What remains open |
+| --- | --- | --- | --- |
+| Hold everything | 0 | 0 | Every team waits |
+| Check each request | 3 | 1 | Both US requests remain on hold |
+| Leave out Anna’s name | 5 | 1 | Record numbers alone cannot confirm a name |
+| Then withdraw research permission | 2 | 0 | The study also loses the birth date |
+
+The single-request exercise starts separately, with research permission withheld. Technical links show the original choice even when the two exercises differ.
+
+The [queue](../web/src/components/clinical/decision-room.tsx) checks each proposal against the same [synthetic permissions](../web/src/lib/demo.ts) and [all-or-nothing projection](../web/src/lib/packet-projection.ts) used by the detail view. Counts include repeated fields in separate packets. A supported task means the proposed packet contains every field the team requested. No one received it or completed work during this rehearsal.
+
+## Where this fits
+
+[HAPI FHIR](https://github.com/hapifhir/hapi-fhir) provides clients and servers for healthcare records. [OPAL](https://github.com/permitio/opal) distributes policy and data updates. Both are part of this project’s local reference stack. The browser exercise addresses a training question for exchange managers. Does the packet allowed by the rules support the team’s work, and what evidence would justify closing a later inquiry? To test the exercise with staff, use the same requests and responses in a checklist. Compare unsupported closures, unnecessary holds and review time. These examples provide no measured performance advantage.
+
+## Review an individual request
 
 The EU visiting study team needs a birth date to review an age criterion on Anna Mueller’s synthetic roster row. Open the steward’s request file, compare the fields requested with Anna’s purpose-specific consent, then prepare the requested packet, prepare identifiers only or hold it for review. Try the same decision after a synthetic consent change. The US treatment and secondary-use files give the steward different requester and regional constraints. The operations director can compare this approach with manual review and a checklist. [Open the privacy desk](https://safetymp.github.io/Healthcare-Data-Exchange/#research-request)
 

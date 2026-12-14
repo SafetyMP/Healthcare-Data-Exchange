@@ -1,24 +1,26 @@
 # Healthcare Data Exchange documentation
 
-Start with the [research consent case](https://safetymp.github.io/Healthcare-Data-Exchange/)
-or the [repository overview](../README.md). Healthcare Data Exchange teaches
-synthetic consent, requesting-team permissions, and regional access through an
-interactive workspace. A separate local FHIR/OPA/OPAL backend supports service
-experiments. Browser outcomes and backend enforcement are different evidence.
+Choose the question you need to answer. The public cases use fictional records and run entirely in your browser. Use the [local services guide](operations/backend.md) for gateway checks.
 
-## First-time paths
+| Decision | Exercise | Evidence |
+| --- | --- | --- |
+| Which requests can proceed today? | [Review three requests together](https://safetymp.github.io/Healthcare-Data-Exchange/) | [How the queue counts completed tasks](exchange-operations.md#compare-three-requests) |
+| Can we close a withdrawal inquiry? | [Replay a gateway shift](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) | [What a response establishes](../web/README.md#review-a-gateway-shift) |
+| Would a pilot justify staff time? | [Change the assumptions](https://safetymp.github.io/Healthcare-Data-Exchange/#pilot-costs) | [Design a comparison](exchange-operations.md#evaluate-the-desk) |
+
+## Work with the exchange
 
 | Your task | Start here |
 | --- | --- |
 | Prepare a research packet | [Disclosure desk](exchange-operations.md) and [interactive field comparison](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/withheld/fields/selected) |
-| Handle a withdrawal | [Follow up on copies already sent](RECIPIENT-FOLLOWUP.md) and [observe a new read](exchange-operations.md#observe-a-consent-mutation-at-one-running-receiver) |
+| Handle a withdrawal | [Follow up on copies already sent](operations/RECIPIENT-FOLLOWUP.md) and [observe a new read](exchange-operations.md#observe-a-consent-mutation-at-one-running-receiver) |
 | Check what the implementation proves | [Browser projection and gateway disclosure](architecture/disclosure.md) and [verification commands](../README.md#verification-and-evidence) |
-| Develop the frontend | [Web setup, modes and tests](../web/README.md) and [contribution guide](../CONTRIBUTING.md) |
+| Develop the frontend | [Web setup, modes and tests](../web/README.md) and [contribution guide](../.github/CONTRIBUTING.md) |
 | Run the backend | [Local setup](../README.md#run-the-reference-backend), [architecture](architecture/overview.md), [data flows](architecture/data-flows.md) and [threat model](adr/0000-threat-model.md) |
 | Use a coding agent | [Repository instructions](../AGENTS.md), [task guide](agent-guide.md) and [source index](../llms.txt) |
-| Maintain GitHub presentation or hosting | [Repository settings](maintainer-github-settings.md), [discovery metadata](discoverability.md), [Pages deployment](../web/README.md#github-pages) and [assets](assets/README.md) |
+| Maintain GitHub presentation or hosting | [Repository settings](maintainers/maintainer-github-settings.md), [discovery metadata](maintainers/discoverability.md), [Pages deployment](../web/README.md#github-pages) and [assets](assets/README.md) |
 
-See the [product scope](product-mandate.md), [roadmap](roadmap.md) and
+See the [product scope](product-mandate.md), [roadmap](operations/roadmap.md) and
 [synthetic fixture notes](../fhir/samples/README.md) for intended use and limitations.
 
 ## Design and verification records
@@ -34,6 +36,9 @@ research, clinical validation, or blanket proof of deployment safety.
 | [Consent case and implementation evidence](exchange-operations.md) | Selected consent trial, field comparison, receiver uncertainty and mirror provenance |
 | [Earlier demo baseline](evidence/demo-baseline.md) | Historical backend evidence; retain its original scope and date |
 | [GitHub Actions](https://github.com/SafetyMP/Healthcare-Data-Exchange/actions) | Per-run remote checks and deployment records |
+
+<details>
+<summary>Browse the architecture decision records</summary>
 
 ## Backend decision records
 
@@ -60,18 +65,34 @@ The policy mirror is [healthcare-policy](https://github.com/SafetyMP/healthcare-
 Its role is defined in [specs/portfolio.yaml](../specs/portfolio.yaml); canonical
 policy edits belong here.
 
+</details>
+
 ## Historical context and reference
 
-- [Earlier implementation plan](plan.md): historical phases and fleet planning; not current authorization to start work.
+- [Earlier implementation plan](evidence/plan.md): historical phases and fleet planning; not current authorization to start work.
 - [Original product mandate](https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/bae1c21d9b3bbb5faf98d660ea39bf68d44f9e34/docs/product-mandate.md): preserved July vision before the November product-scope rewrite.
 - [Compliance mapping](architecture/compliance-mapping.md): architectural reference and proposed controls, not a legal determination or certification.
-- [Glossary](glossary.md) and [references](references.md): terminology and source context; check dates before relying on time-sensitive statements.
+- [Glossary](reference/glossary.md) and [references](reference/references.md): terminology and source context; check dates before relying on time-sensitive statements.
 - [Factory overlay](factory-overlay.md) and [mandate history](../specs/MANDATE.md): retained repository governance and delivery history. Begin new agent work at [AGENTS.md](../AGENTS.md).
-- [Changelog](../CHANGELOG.md), [governance](../GOVERNANCE.md), and [citation metadata](../CITATION.cff): project history and attribution.
+- [Changelog](evidence/CHANGELOG.md), [governance](maintainers/GOVERNANCE.md), and [citation metadata](../CITATION.cff): project history and attribution.
+
+## Repository map
+
+| Path | Responsibility |
+|---|---|
+| [`web/`](../web/) | Next.js 16 / React / TypeScript workspace; browser demo and gateway mode |
+| [`fhir/samples/`](../fhir/samples/) | Synthetic FHIR Patient fixtures |
+| [`services/`](../services/) | Go gateway and Python consent, identity, and AI-governance references |
+| [`policy/`](../policy/) and [`config/`](../config/) | Canonical OPA rules and demo routing/identity configuration |
+| [`deploy/`](../deploy/) | Local Compose stack |
+| [`docs/`](./) | Current product scope, architecture, design records, and historical context |
+
+Policy changes belong in this repository. The separate
+[healthcare-policy](https://github.com/SafetyMP/healthcare-policy) repository is a
+mirror, maintained by the existing sync workflow; see
+[ADR 0007](adr/0007-opal-policy-mirror.md). Frontend changes do not require
+policy publication.
 
 ## Community
 
-[Contributing](../CONTRIBUTING.md) · [Support](../SUPPORT.md) · [Security](../SECURITY.md) · [Code of conduct](../CODE_OF_CONDUCT.md) · [Apache-2.0 license](../LICENSE)
-
-These community documents live at the repository root; there is no duplicate
-`.github/` copy to override them.
+[Contributing](../.github/CONTRIBUTING.md) · [Support](../.github/SUPPORT.md) · [Security](../SECURITY.md) · [Code of conduct](../.github/CODE_OF_CONDUCT.md) · [Apache-2.0 license](../LICENSE)
