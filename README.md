@@ -5,7 +5,7 @@ It verifies the caller, checks consent and regional rules with Open Policy Agent
 (OPA), then filters the response from the EU or US HAPI FHIR store. A separate
 Python service publishes consent changes through OPAL.
 
-[Code map](#developer-guide) · [Run services](#run-the-reference-backend) · [Run the UI](#run-the-browser-demo-locally) · [Test](#verification-and-evidence)
+[Try the workflows](#try-the-technical-workflows) · [Code map](#developer-guide) · [Run services](#run-the-reference-backend) · [Run the UI](#run-the-browser-demo-locally) · [Test](#verification-and-evidence)
 
 ## Business demos
 
@@ -25,6 +25,20 @@ HTTP request or the [web adapter](web/src/lib/api.ts) for a user action.
 The [Compose stack](deploy/docker-compose.yml) runs the gateway, three Python
 services, two HAPI FHIR stores with PostgreSQL, OPA and OPAL. The [Next.js build](web/next.config.ts)
 selects either a gateway proxy or a browser-only export.
+
+### Try the Technical workflows
+
+Open **Technical** in either [business demo](#business-demos). These exercises
+use separate in-memory data. **Back to my decision** discards the exercise
+and preserves the business case. Neither needs a credential or a backend.
+
+1. **[Exchange](https://safetymp.github.io/Healthcare-Data-Exchange/)** · Choose **Resolve identity** with the EU preferred ID. Leave the EU visiting team and Research selected. **Read record** returns 403. Choose **Grant consent**, then **Repeat read**. Compare the five returned keys and the activity history. Revoke and repeat to see the refusal again.
+2. **Change the caller** · With a research grant, the US home team still gets 403 for that EU record. Try the US clinician with Derivative. Only `id` and `resourceType` return. **Try oversight stub** records a pending review. The [exercise](web/src/components/clinical/access-practice.tsx) shares the [task operations](web/src/lib/demo.ts) and keeps up to 30 events separate from the tab history.
+3. **[Policy mirror](https://safetymp.github.io/Healthcare-Data-Exchange/#operator)** · In **Bundle variant**, add an empty rule file. SHA-256 still matches, but the file inventory blocks replay. Also try a second manifest root, short revision and changed bytes. Restore the pinned publication. For the EU to US route, enable the exception. The derivative response now contains two fields. Change the purpose to Research or revoke the grant to see why the request fails.
+4. **Inspect the evidence** · The [mirror exercise](web/src/components/clinical/policy-practice.tsx) hashes local bytes using Web Crypto and replays 450 recorded decisions. It cannot validate Git ancestry or prove receiver activation. The request and observation comparisons below it follow your case selections. **Browse** opens the [implementation and test guide](web/src/components/clinical/feature-guide.ts) for 12 exchange areas or 7 mirror areas. [Workflow tests](web/tests/e2e/practice.spec.ts) check isolation and return.
+
+<details>
+<summary>Implementation map for patient reads, changes and web tasks</summary>
 
 ### Follow a patient read
 
@@ -46,10 +60,12 @@ selects either a gateway proxy or a browser-only export.
 
 ### Explore the web application
 
-Open **Technical** in either business case and choose **Browse**. The exchange
-explorer runs the [fixture evaluator](web/src/lib/demo.ts) for four synthetic
-patients. The policy explorer compares example files to show why a digest alone
-can miss an empty addition. Neither explorer writes consent or runs a service.
+For a separate multi-page session, append `identity/`, `patients/`, `consent/`
+or `activity/` to the [local demo URL](#run-the-browser-demo-locally).
+Resolve `urn:ehds:patient:eu-001`, select Anna, and repeat the same team and
+purpose before and after the consent update. Check the history in Activity.
+These routes share the tab’s simulated consent and activity. The `ai-triage/`
+route demonstrates a fixed response awaiting human review.
 
 | Surface | Entry points | Check |
 | --- | --- | --- |
@@ -59,6 +75,8 @@ can miss an empty addition. Neither explorer writes consent or runs a service.
 
 See [architecture](docs/architecture/overview.md), [data flows](docs/architecture/data-flows.md)
 and [disclosure contracts](docs/architecture/disclosure.md) for the boundaries of these checks.
+
+</details>
 
 ## Run the reference backend
 
@@ -72,14 +90,29 @@ the stack, exercise a read and withdrawal, then stop the services.
 ./scripts/teardown-dev.sh
 ```
 
-These scenarios reset synthetic erasure markers. Teardown retains data volumes.
+Use a disposable development stack. The [demo scenario](scripts/demo.sh)
+loads fixtures, changes consent, approves a simulated review and destroys
+the demo tenant’s key material. A subsequent EU read should return HTTP 410.
+The [negative scenarios](scripts/adversarial.sh) reset synthetic erasure
+markers and check refusals. Teardown retains data volumes.
+
+<details>
+<summary>Trace the service calls and expected outcomes</summary>
+
+- **Lookup** · The identity broker accepts `POST /v1/identifiers` for an in-memory registration. The gateway’s `GET /v1/identity/resolve` accepts an identifier or subject. The demo registers the second EU ID and uses `GET /v1/patients/_` with `identifier` and `purpose` to read by identifier.
+- **Access** · `GET /v1/patients/{subject}?purpose=research` requires the caller’s credential. Compare a missing credential (401) with denied consent or residency (403). The caller and purpose determine which [exchange code](services/gateway/internal/requester/requester.go) reaches OPA.
+- **Consent** · The gateway’s `POST /v1/admin/consent` requires admin authorization and the subject, action and purpose. The script revokes and grants research for `patient-eu-002`. The [probe](scripts/observe_receiver.py) compares policy bytes, consent revision and value, and the next read at one receiver. The write receipt alone cannot prove enforcement elsewhere.
+- **Oversight** · `POST /v1/ai/triage` returns a pending decision. The governance service exposes model registration and lookup at `/v1/models` and `/v1/models/{model_id}`. Only its own `/v1/decisions/{decision_id}/approve` and `/reject` handlers complete review. The score is fixed at 0.72.
+- **Erasure** · The script calls the privileged `POST /v1/admin/erasure/tenant` endpoint. This blocks subsequent reads for that tenant. It does not remove records from the source hospital or remote copies.
+
+</details>
 
 ### Try the connected workspace
 
 1. Run `./scripts/run-dev.sh` again if you stopped the stack. Keep it running. To open the [gateway workspace](web/src/components/clinical/gateway-reference.tsx), open a second terminal and run `npm ci` and `npm run dev` from `web/` with `NEXT_PUBLIC_DEMO_MODE` unset. The [web proxy](web/next.config.ts) reads `CHEX_GATEWAY_URL` and defaults to `http://127.0.0.1:8081`.
 2. Open `http://localhost:3100/` on your machine and check gateway health and US FHIR metadata. Neither check establishes downstream availability. Resolve a synthetic identity, then open [patient access](web/src/app/patients/page.tsx). Select **Requesting team** to use the corresponding fixture credential. Record the patient, team, purpose and returned fields.
 3. For an authorized local consent change, the [consent form](web/src/app/consent/page.tsx) expects the value of `CHEX_ADMIN_SECRET` from the local `deploy/opal/dev-secrets.env` in **Administrator token**. The [client](web/src/lib/api.ts) adds the bearer prefix. Keep this value private and use it only with your own local stack.
-4. Repeat the read with the same patient, purpose and team. Compare the returned fields and follow **Activity** to inspect the server records. A successful consent write alone cannot confirm what a receiver enforced. Stop the stack from the repository root with `./scripts/teardown-dev.sh`.
+4. Repeat the read with the same patient, purpose and team. Compare the returned fields. **Activity** has no live feed. The stack operator can inspect the local gateway audit file at `data/audit/eu.jsonl`. A successful consent write alone cannot confirm what a receiver enforced. Stop the stack from the repository root with `./scripts/teardown-dev.sh`.
 
 The US capability statement is a draft. The Patient subset has working examples,
 while Consent and Observation have partial coverage. Tenant erasure and audit
@@ -104,6 +137,8 @@ Open `http://127.0.0.1:3100/Healthcare-Data-Exchange/`. See [web development](we
 
 - **Services** · From the root, run `./scripts/verify.sh` for the [policy tests](policy/authz_test.rego), [gateway disclosure tests](services/gateway/internal/handlers/disclosure_test.go) and Python checks. [Prerequisites](docs/operations/backend.md#verification-and-evidence) include Go 1.26.12+, Python 3.12+, PyYAML, curl and Elan. The first run may download OPA and install Python packages.
 - **Publication** · Run `python3 scripts/test_policy_publication.py`. Set `CHEX_PORTFOLIO_MIRROR_PATH` to a trusted mirror checkout before running `./scripts/check-portfolio-cross-repo.sh`. Without it the check skips. Avoid running the sync tool for verification.
+- **Replay** · After service verification, run `node web/scripts/check-policy-replay.mjs` from the root. The [generator](web/scripts/check-policy-replay.mjs) compares OPA decisions with [Lean cases](scripts/formal/Consent.lean) and checks the snapshot against the published stamp. Use `--write` only after reviewing a new publication. [Unit tests](web/tests/unit/replay.test.mjs) check for drift.
+- **Mirror CLI** · In the [mirror checkout](https://github.com/SafetyMP/healthcare-policy), use `./scripts/verify.sh --compare ../Healthcare-Data-Exchange` with full trusted exchange history. Replace `--compare` with `--test-publication` for rejection fixtures. These commands check the publication separately from the consent service.
 - **Browser** · From `web/`, run `npx playwright install chromium` once, then `npm run verify:demo` for unit tests, type checking, static export and [browser journeys](web/tests/e2e/inline.spec.ts).
 - **Gateway UI** · Run `npm run verify` from `web/` for a server build and smoke checks. To exercise the actual stack, run the Compose scenarios above.
 - **Browser models** · From `web/`, run `node --experimental-strip-types formal/check-packets.mjs` and `lean -DwarningAsError=true --run formal/RecipientFollowup.lean`. The [Pages workflow](.github/workflows/pages.yml) checks field projections and generated recipient rules.

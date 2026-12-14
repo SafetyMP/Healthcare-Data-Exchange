@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 
 import { DEMO_PATIENTS, DEMO_RESET_EVENT } from "@/lib/demo";
 
-export const selectClass = "h-12 w-full rounded-lg border border-border bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
+export const selectClass = "h-12 w-full rounded-lg border border-control bg-card px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
 const selectionStorageKey = "chex-selected-patient-v1";
 const defaultPatientId = "patient-eu-001";

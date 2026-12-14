@@ -187,7 +187,12 @@ test.describe("Static synthetic demo", () => {
 
   test("a shared mirror trial preserves its origin and asks before replaying a different patient preference", async ({ page }) => {
     await page.goto("./#technical/research/granted/receiver/opposite/mirror");
-    await expect(page.getByRole("link", { name: "Return to the policy mirror case" })).toHaveAttribute("href", /healthcare-policy#follow-a-research-access-request$/);
+    const mirror = page.getByRole("link", { name: "Return to the policy mirror case" });
+    await expect(mirror).toHaveAttribute("href", "#operator");
+    await mirror.click();
+    await expect(page.getByRole("heading", { name: "Did the change reach every team?" })).toBeVisible();
+    await page.goBack();
+    await expect(mirror).toBeVisible();
     await page.getByRole("link", { name: /Published policy/ }).first().click();
     await expect(page).toHaveURL(/publication\/opposite\/mirror$/);
     await page.getByRole("link", { name: "← Return to the selected privacy case" }).click();

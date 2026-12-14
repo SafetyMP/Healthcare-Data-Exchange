@@ -27,7 +27,7 @@
 .files { margin: .9rem 0; }
 .files a, .paper button, .optional button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #748b95; border-radius: .32rem; background: white; padding: .5rem .85rem; color: #183747; font-weight: 650; text-decoration: none; cursor: pointer; }
 .files a[aria-current="true"], .paper button[aria-pressed="true"], .optional button[aria-pressed="true"] { background: #214d5c; color: white; }
-.decision:disabled button { opacity: .55; cursor: default; }
+.decision:disabled button { color: var(--muted-foreground); background: var(--muted); border-color: var(--control); border-style: dashed; cursor: default; }
 .records { margin: .8rem 0; }
 .records > div { display: grid; grid-template-columns: minmax(8rem, 12rem) minmax(0,1fr); gap: .8rem; border-top: 1px solid #d6dfe2; padding: .7rem 0; }
 .records dt, .receipt summary, .help summary, .optional summary, .decision legend, .optional legend { font-weight: 650; }

@@ -217,3 +217,32 @@ test("capability checks require gateway mode and validate metadata", async () =>
     assert.equal(init.headers.Authorization, undefined);
   }
 });
+
+test("technical reads use the task operations with isolated grants, activity and no session events", () => {
+  const { demo, store, events, requests } = harness();
+  const desk = demo.createPractice();
+  const { subject } = desk.resolve({ identifier: "urn:ehds:patient:eu-001" }).data;
+  assert.equal(subject, "patient-eu-001");
+  assert.equal(desk.read(subject, "research", "eu-visiting").body.reason, "consent_required");
+  assert.ok(desk.change(subject, "research", true).ok);
+  assert.equal(desk.read(subject, "research", "us-home").body.reason, "residency_denied");
+  assert.equal(desk.read(subject, "research", "eu-visiting").data.min_necessary_fields.length, 5);
+  assert.equal(desk.read(subject, "derivative", "us-clinician").data.min_necessary_fields.length, 2);
+  assert.equal(desk.oversight(subject).data.status, "pending_human_oversight");
+  assert.equal(desk.activity().length, 7);
+  assert.equal(demo.createPractice().granted(subject, "research"), false);
+  assert.equal(demo.getDemoConsent(subject, "research"), false);
+  for (let i = 0; i < 35; i++) desk.read(subject, "treatment", "eu-home");
+  assert.equal(desk.activity().length, 30);
+  assert.equal(store.size, 0);
+  assert.deepEqual(events, []);
+  assert.deepEqual(requests, []);
+  for (const patient of demo.DEMO_PATIENTS) {
+    const fresh = demo.createPractice();
+    for (const purpose of ["treatment", "research", "derivative"]) {
+      for (const profile of ["eu-home", "eu-visiting", "us-home", "us-clinician"]) {
+        assert.deepEqual(fresh.read(patient.id, purpose, profile), demo.simulatePatient(patient.id, purpose, profile));
+      }
+    }
+  }
+});
