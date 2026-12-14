@@ -107,7 +107,7 @@ function PatientAccessContent() {
           </div>
           <div className="space-y-1 p-2">
             {visiblePatients.map((item) => (
-              <button key={item.id} type="button" aria-label={`${item.name} · ${item.region}`} aria-pressed={patientId === item.id} onClick={() => { clearResult(); setPatientId(item.id); }} className={cn("flex w-full items-center gap-3 rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", patientId === item.id ? "border-primary/25 bg-primary-muted" : "border-transparent hover:bg-muted")}>
+              <button key={item.id} type="button" aria-label={`${item.name} · ${item.region}`} aria-pressed={patientId === item.id} onClick={() => { clearResult(); setPatientId(item.id); }} className={cn("flex w-full items-center gap-3 rounded-lg border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", patientId === item.id ? "border-primary bg-primary-muted" : "border-transparent hover:border-control hover:bg-muted")}>
                 <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold", item.region === "EU" ? "bg-primary/10 text-primary" : "bg-warning-muted text-foreground")}>{item.initials}</span>
                 <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{item.name}</span><span className="mt-1 block text-xs text-muted-foreground">{item.region} cell · {item.identifier}</span></span>
                 {patientId === item.id && <Check className="h-4 w-4 text-primary" aria-hidden />}

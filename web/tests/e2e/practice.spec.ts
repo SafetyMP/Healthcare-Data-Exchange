@@ -92,3 +92,32 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") for (const width of [360, 1280
     });
   }
 }
+
+if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+  test("withdrawing consent keeps the disabled selection legible in dark OS mode", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto("./");
+    await page.getByRole("button", { name: "Use the exchange" }).click();
+    await page.getByRole("button", { name: "Anna withdraws permission" }).click();
+    const choice = page.getByRole("button", { name: "Include birth date" });
+    await expect(choice).toBeDisabled();
+    await expect(choice).toHaveAttribute("aria-pressed", "true");
+    const contrast = await choice.evaluate(node => {
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      const light = (color: string) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        return ctx.getImageData(0, 0, 1, 1).data.slice(0, 3).reduce((sum, value, index) => {
+          const v = value / 255;
+          return sum + [0.2126, 0.7152, 0.0722][index] *
+            (v < 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+        }, 0);
+      };
+      const style = getComputedStyle(node);
+      const a = light(style.color);
+      const b = light(style.backgroundColor);
+      return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    });
+    expect(contrast).toBeGreaterThanOrEqual(4.5);
+  });
+}

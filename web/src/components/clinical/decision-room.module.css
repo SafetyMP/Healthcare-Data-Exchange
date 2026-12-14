@@ -306,7 +306,21 @@
 }
 .followup select { white-space: normal; }
 .followup input:invalid { border: 2px solid #ab2340; }
-.frame button:disabled { color: var(--soft); border-style: dashed; cursor: default; }
+.frame button:disabled {
+  color: var(--soft);
+  background: var(--ground);
+  border-color: var(--soft);
+  border-style: dashed;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.frame button:disabled[aria-pressed=true] {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 12%, var(--ground));
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+.followup select:disabled { opacity: 1; color: var(--soft); border-style: dashed; }
 .followup .toggle { display: flex; gap: .65rem; padding: .75rem 0; cursor: pointer; }
 .followup .toggle input { width: 1.25rem; accent-color: var(--accent); }
 .frame :is(input, select, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }

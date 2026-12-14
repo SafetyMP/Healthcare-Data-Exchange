@@ -74,3 +74,40 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
     });
   }
 }
+
+for (const width of [360, 1280]) {
+  test("workspace controls stay distinct and navigation reaches current cases at " + width + " @smoke", async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    for (const route of ["identity", "patients", "consent", "ai-triage"]) {
+      await page.goto("./" + route + "/");
+      await expect(page.locator("main select").first()).toBeVisible();
+      const controls = page.locator("main select, main input:not([type=radio]), main button").filter({ visible: true });
+      const ratios = await controls.evaluateAll(nodes => {
+        const luminance = (color: string) => (color.match(/[\d.]+/g) ?? []).slice(0, 3).reduce((sum, value, index) => {
+          const channel = Number(value) / 255;
+          return sum + [0.2126, 0.7152, 0.0722][index] *
+            (channel < 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4);
+        }, 0);
+        const results: number[] = [];
+        for (const node of nodes) {
+          if (node.tagName === "BUTTON" && !["EU example", "US example"].includes(node.textContent ?? "")) continue;
+          const style = getComputedStyle(node);
+          const edge = luminance(style.borderTopColor);
+          const fill = luminance(style.backgroundColor);
+          results.push(parseFloat(style.borderTopWidth) ? (Math.max(edge, fill) + .05) / (Math.min(edge, fill) + .05) : 0);
+        }
+        return results;
+      });
+      expect(ratios.length).toBeGreaterThanOrEqual(route === "identity" ? 4 : 2);
+      expect(Math.min(...ratios)).toBeGreaterThanOrEqual(3);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    if (width === 1280) {
+      await expect(page.getByRole("link", { name: "Explore both cases" })).toHaveAttribute("href", "https://github.com/SafetyMP/Healthcare-Data-Exchange#business-demos");
+    }
+    if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+      await page.getByRole("link", { name: "Return to case" }).click();
+      await expect(page.getByRole("heading", { name: "Will Anna make the noon review?" })).toBeVisible();
+    }
+  });
+}
