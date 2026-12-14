@@ -121,10 +121,14 @@ function writeState(state: DemoState) {
   window.dispatchEvent(new Event(DEMO_EVENT));
 }
 
-function record(title: string, detail: string, outcome: DemoActivity["outcome"]) {
-  const state = readState();
+function appendActivity(state: DemoState, title: string, detail: string, outcome: DemoActivity["outcome"]) {
   state.sequence += 1;
   state.activity = [{ id: `demo-${state.sequence}`, title, detail, outcome, time: new Date().toISOString() }, ...state.activity].slice(0, 30);
+}
+
+function record(title: string, detail: string, outcome: DemoActivity["outcome"]) {
+  const state = readState();
+  appendActivity(state, title, detail, outcome);
   writeState(state);
 }
 
@@ -205,16 +209,21 @@ export function previewPatient(id: string, purpose: string, credential: Credenti
 }
 
 export function simulateConsent(patientId: string, purpose: string, granted: boolean): ApiResult<Record<string, unknown>> {
+  return changeConsent(patientId, purpose, granted, readState, writeState, record);
+}
+
+function changeConsent(patientId: string, purpose: string, granted: boolean, read: typeof readState,
+  save: typeof writeState, log: typeof record): ApiResult<Record<string, unknown>> {
   const patient = DEMO_PATIENTS.find((entry) => entry.id === patientId);
   if (!patient) return failure(404, "patient_not_found", "Choose a patient from the synthetic demo.");
   if (!isPurpose(purpose)) return failure(400, "invalid_purpose", "Choose treatment, research, or derivative use.");
   if (typeof granted !== "boolean") return failure(400, "invalid_consent", "Choose grant or revoke.");
-  const state = readState();
+  const state = read();
   const flags = state.consent[patientId];
   if (!flags) return failure(404, "patient_not_found", "No consent record exists for this patient.");
   flags[purpose] = granted;
-  writeState(state);
-  record(granted ? "Consent granted" : "Consent revoked", `${patient.name} · ${purpose} · browser simulation`, "updated");
+  save(state);
+  log(granted ? "Consent granted" : "Consent revoked", `${patient.name} · ${purpose} · browser simulation`, "updated");
   return { ok: true, status: 200, data: { subject: patientId, action: granted ? "grant" : "revoke", purpose, consent: { ...flags }, simulated: true } };
 }
 
@@ -229,6 +238,10 @@ export function identityQuery(params: IdentityParams): URLSearchParams {
 }
 
 export function simulateIdentity(params: IdentityParams): ApiResult<Record<string, unknown>> {
+  return resolveIdentity(params, record);
+}
+
+function resolveIdentity(params: IdentityParams, log: typeof record): ApiResult<Record<string, unknown>> {
   const query = identityQuery(params);
   const subject = query.get("subject");
   const identifier = query.get("identifier");
@@ -237,7 +250,7 @@ export function simulateIdentity(params: IdentityParams): ApiResult<Record<strin
   const registeredId = identifier === "urn:ehds:patient:eu-001" ? "patient-eu-001" : identifier === "urn:tefca:patient:us-001" ? "patient-us-001" : undefined;
   const patient = DEMO_PATIENTS.find((entry) => entry.id === (identifier ? registeredId : subject));
   if (!patient) return failure(404, "identifier_not_found", "No match in the demo registry. Try urn:ehds:patient:eu-001 or look up a sample patient ID.");
-  record("Identity matched", `${patient.id} · ${patient.region} demo cell`, "allowed");
+  log("Identity matched", `${patient.id} · ${patient.region} demo cell`, "allowed");
   return { ok: true, status: 200, data: {
     subject: patient.id,
     home_jurisdiction: patient.region === "EU" ? "eu-home" : "us-home",
@@ -248,16 +261,38 @@ export function simulateIdentity(params: IdentityParams): ApiResult<Record<strin
 }
 
 export function simulateTriage(body: { patient_id: string; symptoms: string[] }): ApiResult<Record<string, unknown>> {
+  return oversight(body, record, readState);
+}
+
+function oversight(body: { patient_id: string; symptoms: string[] }, log: typeof record, read: typeof readState): ApiResult<Record<string, unknown>> {
   const patient = DEMO_PATIENTS.find((entry) => entry.id === body.patient_id);
   if (!patient) return failure(404, "patient_not_found", "Choose a patient from the synthetic demo.");
   if (!body.symptoms.some((symptom) => symptom.trim())) return failure(400, "symptoms_required", "Add a sample observation to run the oversight demonstration.");
-  record("Human review required", `${patient.name} · fixed governance example, not clinical advice`, "updated");
+  log("Human review required", `${patient.name} · fixed governance example, not clinical advice`, "updated");
   return { ok: true, status: 200, data: {
-    decision_id: `synthetic-review-${readState().sequence}`,
+    decision_id: `synthetic-review-${read().sequence}`,
     status: "pending_human_oversight",
     explanation: "Fixed synthetic governance example. No clinical model ran; this output cannot diagnose, prioritize care, or approve a decision.",
     art50_transparency: true,
     human_oversight_required: true,
     simulated: true,
   } };
+}
+
+// Same operations as the task workspace with a private in-memory state per trial.
+// No reads or writes to the tab session, no persistence and no activity events.
+export function createPractice() {
+  const state = initialState();
+  const log: typeof record = (...event) => appendActivity(state, ...event);
+  const granted = (subject: string, purpose: DemoPurpose) => state.consent[subject]?.[purpose] === true;
+  return {
+    resolve: (params: IdentityParams) => resolveIdentity(params, log),
+    granted,
+    read: (subject: string, purpose: DemoPurpose, profile: CredentialProfile) =>
+      previewPatient(subject, purpose, profile, granted(subject, purpose), log),
+    change: (subject: string, purpose: DemoPurpose, grant: boolean) =>
+      changeConsent(subject, purpose, grant, () => state, () => {}, log),
+    oversight: (subject: string) => oversight({ patient_id: subject, symptoms: ["Synthetic observation"] }, log, () => state),
+    activity: () => state.activity.map(entry => ({ ...entry })),
+  };
 }

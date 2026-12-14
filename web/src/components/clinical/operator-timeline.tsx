@@ -6,6 +6,7 @@ import { assessObservations, clock, decisions, observations, operatorFiles, shif
 import { EvidenceCheck, type FileId } from "./decision-checks";
 import { useDistribution, Distribution } from "./decision-pilots";
 import { useBriefing, Briefing } from "./decision-followup";
+import { PolicyPractice } from "./policy-practice";
 import styles from "./decision-room.module.css";
 import desk from "./operator-rollout.module.css";
 
@@ -121,6 +122,7 @@ const replies: [Reply, string][] = [
 ];
 
 export function IncidentTimeline({ complete, setComplete, reply, setReply, file, setFile, review, distribution, rollout }: ReturnType<typeof useOperatorTimeline>) {
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const record = observations[file];
   const visible = complete ? record : record.slice(-1);
   const assessment = assessObservations(shift, visible);
@@ -215,8 +217,9 @@ export function IncidentTimeline({ complete, setComplete, reply, setReply, file,
           : "A shorter wait for West could move the study forward without saving staff time."} Compare routine work below. Include delays and recovery separately before deciding.</p>
         <Distribution {...distribution} />
       </section>
-      <details className={styles.followup}>
+      <details className={styles.followup} onToggle={e => setPracticeOpen(e.currentTarget.open)}>
         <summary id="technical-options">Technical evidence</summary>
+        {practiceOpen && <PolicyPractice />}
         <EvidenceCheck key={file} file={file} />
         <nav className={styles.more} aria-label="Access evidence">
           <a href={`#operator-guide/${file}/${complete && reply ? reply : "open"}/gateway/appendix`}>See technical evidence <ArrowRight size={16} aria-hidden /></a>

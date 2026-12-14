@@ -7,6 +7,7 @@ import { queue, reviewRequest, ScopeCheck } from "./decision-checks";
 import { usePilot, Pilot } from "./decision-pilots";
 import { useRecipient, Recipient } from "./decision-followup";
 import { useOperatorTimeline } from "./operator-timeline";
+import { AccessPractice } from "./access-practice";
 import styles from "./decision-room.module.css";
 
 export { IncidentTimeline } from "./operator-timeline";
@@ -134,6 +135,7 @@ function comparison(study: Study, arrival: number, minutes: number, held: boolea
 
 export function DisclosureQueue({ route, setRoute, arrival, setArrival, minutes, setMinutes, withdrawn, setWithdrawn, narrow, setNarrow,
   research, setResearch, roster, setRoster, pilot, recipient }: ReturnType<typeof useDecisionRoom>["sharing"]) {
+  const [practiceOpen, setPracticeOpen] = useState(false);
   const held = route === "hold";
   const rows = queue.map(item => {
     const plan = item.purpose === "research" ? research : item.purpose === "derivative" && narrow ? "identifiers" : "requested";
@@ -265,8 +267,9 @@ export function DisclosureQueue({ route, setRoute, arrival, setArrival, minutes,
         <p>What if Anna changes her mind after sharing begins? Follow one withdrawal across the exchange and two study offices.</p>
         <a href="#operator">Investigate a withdrawal <ArrowRight size={16} aria-hidden /></a>
       </div>
-      <details className={styles.followup}>
+      <details className={styles.followup} onToggle={e => setPracticeOpen(e.currentTarget.open)}>
         <summary id="technical-options">Technical evidence</summary>
+        {practiceOpen && <AccessPractice />}
         <ScopeCheck rows={rows} key={rows.map(row => row.plan + row.granted).join("/")} />
         <nav className={styles.more} aria-label="Request evidence">
           {rows.map(row => <a key={row.id} href={caseLink(row.purpose, row.granted, "fields", "selected", false, row.plan) + "/appendix"}>

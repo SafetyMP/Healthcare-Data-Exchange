@@ -96,6 +96,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
         await expect(trace).toBeHidden();
         await page.getByText("Technical evidence", { exact: true }).click();
         await expect(trace).toBeVisible();
+        await expect(page.locator("[data-practice]")).toBeVisible();
         const sources = trace.getByRole("link");
         await expect(sources).toHaveCount(key === "exchange" ? 10 : 11);
         const repo = "https://github.com/SafetyMP/";
@@ -119,7 +120,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
           expect(urls).toContain(mirror + "/blob/main/scripts/test-canonical-publication.sh");
         }
         for (const link of await navigation.all()) {
-          if (await link.evaluate(el => !!el.closest('aside[aria-label="Developer trace"], [data-explorer]'))) continue;
+          if (await link.evaluate(el => !!el.closest('aside[aria-label="Developer trace"], [data-explorer], [data-practice]'))) continue;
           await expect(link).toHaveAttribute("href", /^#(operator|disclosure|(technical|operator-guide)\/.+\/appendix)$/);
         }
       }

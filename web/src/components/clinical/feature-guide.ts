@@ -182,9 +182,9 @@ export const policyFeatures: Feature[] = [
   {
     name: "File comparison",
     scope: "Browser · illustrative comparison",
-    behavior: "The mirror hashes the concatenated bytes of sorted deployment files. The stronger check binds each filename to its Git blob. Change a one-file example and compare both inputs here. No Git, hashing or Lean runs in the browser.",
+    behavior: "The mirror hashes the concatenated bytes of sorted deployment files. The stronger check binds each filename to its Git blob. This example compares the two inputs directly. The publication exercise above also computes SHA-256. Git and Lean run separately.",
     lab: "inventory",
-    check: "With CHEX_CANONICAL_CHECKOUT set to a trusted exchange checkout with history, run ./scripts/test-canonical-publication.sh in the mirror. It adds an empty file in an isolated copy and checks the rejection.",
+    check: "In the mirror run ./scripts/verify.sh --test-publication ../Healthcare-Data-Exchange with a trusted full checkout. It adds an empty file in an isolated copy and checks the rejection.",
     links: [
       ["Digest inputs", "scripts/lib/portfolio.sh"],
       ["Lean file comparison", "scripts/formal/Publication.lean"],
@@ -195,8 +195,8 @@ export const policyFeatures: Feature[] = [
   {
     name: "Published access rule",
     scope: "Mirror · OPA deployment artifact",
-    behavior: "authz.rego reads data.consent for the subject and purpose. A supplied exchange-purpose code must be T-TREAT, T-IAS or T-HCO. A qualifying regional read allows five patient keys. A permitted cross-region derivative read allows only id and resourceType.",
-    check: "Trace allow, deny_reason and min_necessary_fields. Compare revoked consent, an invalid code and a residency denial in the exchange tests. Rule edits and Rego tests belong in the exchange repository.",
+    behavior: "authz.rego reads data.consent for the subject and purpose. A nonempty exchange-purpose code must be T-TREAT, T-IAS or T-HCO. A qualifying regional read allows five patient keys. A permitted cross-region derivative read allows only id and resourceType.",
+    check: "Check allow first. On approval, inspect exception_label and min_necessary_fields. Read deny_reason only for refusals. Compare revoked consent, an invalid code and a residency denial in the exchange tests. Rule edits and Rego tests belong in the exchange repository.",
     links: [
       ["Mirror · deployed rule", "authz.rego"],
       ["Exchange · source", "policy/authz.rego", "exchange"],
@@ -220,7 +220,7 @@ export const policyFeatures: Feature[] = [
     name: "Revision and trust",
     scope: "Mirror · local and source-backed validation",
     behavior: "The canonical pointer names the exchange, a 40-digit hexadecimal commit and the 64-digit SHA-256 digest. Lean rejects ambiguous fields. Without a source checkout, matching the computed digest proves neither ancestry nor the names of the files.",
-    check: "Compare ./scripts/verify.sh with and without CHEX_CANONICAL_CHECKOUT. With it, the commit must be an ancestor of the trusted HEAD and the regular deployable files must match the named policy tree by filename and blob.",
+    check: "Compare ./scripts/verify.sh with ./scripts/verify.sh --compare ../Healthcare-Data-Exchange. With source comparison, the commit must be an ancestor of the trusted HEAD and the regular deployable files must match the named policy tree by filename and blob.",
     links: [
       ["Canonical pointer", ".harness/canonical-pointer"],
       ["Parser and Lean checks", "scripts/formal/Publication.lean"],
@@ -247,6 +247,8 @@ export const policyFeatures: Feature[] = [
     behavior: "The verify wrapper checks repository structure, a placeholder canary, deployment governance and tracked text for home paths and selected email patterns. The mirror’s adversarial command is a stub. These checks cannot establish runtime enforcement.",
     check: "Run ./scripts/verify.sh from the mirror with Git, Bash, Python and Elan. Inspect the separate CI mutation step for changed roots and file inventories. Use exchange runtime probes for service behavior.",
     links: [
+      ["Verification options", "scripts/verify.sh"],
+      ["CLI argument tests", "scripts/test-verify-cli.sh"],
       ["Verification sequence", "scripts/harness/verify.sh"],
       ["Structure check", "scripts/check-harness.sh"],
       ["Placeholder check", "scripts/check-stub-canary.sh"],

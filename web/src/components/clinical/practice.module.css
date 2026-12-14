@@ -1,0 +1,40 @@
+.practice {
+  --shade: color-mix(in srgb, var(--accent) 7%, var(--ground));
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: .7rem;
+  padding: clamp(.8rem, 2vw, 1.45rem);
+  margin: .15rem 0 1.6rem;
+  scroll-margin-top: .5rem;
+  overflow-wrap: anywhere;
+}
+.practice .title, .practice .actions, .practice .links { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.practice .title { justify-content: space-between; }
+.practice .title h2 { font-size: clamp(1.2rem, 2.3vw, 1.65rem); }
+.practice > p { max-width: 94ch; color: var(--soft); }
+.grid, .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem 1.4rem; }
+.grid { margin: 1rem 0; }
+.pair { align-items: end; gap: .75rem; }
+.practice .primary { background: var(--accent); color: var(--inverse); border-color: var(--accent); }
+.practice button:disabled, .practice select:disabled { cursor: not-allowed; background: var(--shade); color: var(--soft); border-color: var(--soft); opacity: 1; }
+.practice .actions { margin-top: 1rem; }
+.readout { font: .89rem/1.5 var(--font-geist-mono), monospace; color: var(--accent); margin: .55rem 0 1.15rem; }
+.log { padding: 1rem; background: var(--shade); border-radius: .5rem; }
+.practice .log h3 { margin: 0 0 .65rem; }
+.practice .log > button { margin-top: .75rem; }
+.practice .event { padding: .55rem 0; border-top: 1px solid var(--line); font-size: .92rem; }
+.practice .reads p { padding-left: .8rem; border-left: 3px solid var(--accent); }
+.links { border-top: 1px solid var(--line); }
+.practice .links a { font-size: .9rem; }
+.practice .gates { display: grid; gap: .6rem; margin-block: .85rem; }
+.gates div { border-bottom: 1px solid var(--line); padding-bottom: .6rem; }
+.practice .small { color: var(--soft); font-size: .9rem; }
+.practice .result { margin-top: 1rem; font-weight: 600; }
+.practice .result code { display: block; font-weight: normal; margin-top: .3rem; }
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 535px) {
+  .pair { grid-template-columns: minmax(0,1fr); }
+  .practice .links { gap: 0 .75rem; }
+}
