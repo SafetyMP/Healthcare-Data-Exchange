@@ -88,7 +88,7 @@ policy edits belong here.
 | [`fhir/samples/`](../fhir/samples/) | Synthetic FHIR Patient fixtures |
 | [`services/`](../services/) | Go gateway and Python consent, identity, and AI-governance references |
 | [`policy/`](../policy/) and [`config/`](../config/) | Canonical OPA rules and demo routing/identity configuration |
-| [`deploy/`](../deploy/) | Local Compose stack |
+| [Local Compose stack](../deploy/docker-compose.yml) | Mounts the [identity registry](../config/identity-registry.yaml), [routing rules](../config/routing.yaml) and [synthetic records](../fhir/samples/). Keep these paths together when changing the stack. |
 | [`docs/`](./) | Current product scope, architecture, design records, and historical context |
 
 Policy changes belong in this repository. The separate
