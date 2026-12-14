@@ -1,24 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { assessRecipientFollowup, type Delivery, type RecipientReply } from "@/lib/recipient-followup";
+import { recipientRows, variants, type Variant } from "./recipient-examples";
 import styles from "./recipient-followup.module.css";
-
-const notice = { revision: "W-02", purpose: "research", effectiveAt: 20 };
-const deliveries: readonly Delivery[] = [
-  { recipient: "Study intake", packet: "PACK-R1", purpose: "research", deliveredAt: 10 },
-  { recipient: "Registry team", packet: "PACK-R2", purpose: "research", deliveredAt: 12 },
-];
-const intake = { ...deliveries[0], revision: notice.revision, recordedAt: 24, kind: "restriction-reported" } as const;
-const registry = { ...deliveries[1], revision: notice.revision, recordedAt: 25 } as const;
-const received = { ...registry, kind: "notice-received" } as const;
-const restricted = { ...registry, kind: "restriction-reported" } as const;
-const variants = {
-  acknowledged: { label: "One team acknowledges the notice", replies: [intake, received] },
-  wrong: { label: "One reply names a different packet", replies: [intake, { ...restricted, packet: "PACK-R3" }] },
-  conflict: { label: "One team sends two updates", replies: [intake, restricted, { ...registry, kind: "still-in-use" }] },
-  matched: { label: "Both teams send a handling report", replies: [intake, restricted] },
-} as const satisfies Record<string, { label: string; replies: readonly RecipientReply[] }>;
 
 const stateLabels = {
   unobserved: "No matching disposition observed",
@@ -44,7 +28,7 @@ const quotes = {
   "still-in-use": "This packet is still in the research workspace and in use.",
 };
 type Answer = keyof typeof actions;
-type Variant = keyof typeof variants;
+
 
 export function RecipientFollowupCase() {
   const [variant, setVariant] = useState<Variant>("acknowledged");
@@ -56,7 +40,7 @@ export function RecipientFollowupCase() {
   const first = useRef<HTMLButtonElement>(null);
   const replies = variants[variant].replies;
   const firstReply = replies[1];
-  const rows = assessRecipientFollowup(notice, deliveries, replies);
+  const rows = recipientRows(variant);
   const priority = rows.some(row => row.next === "reconcile-use") ? "reconcile-use" :
     rows.some(row => row.next === "request-disposition") ? "request-disposition" : "review-retention";
 
@@ -68,20 +52,6 @@ export function RecipientFollowupCase() {
   }, [step]);
 
   function reset() { setStep(1); setAnswer(null); }
-  function download() {
-    const text = [
-      "SYNTHETIC · Research withdrawal follow-up · W-02",
-      "A new gateway read was denied in this exercise. This does not pull back an earlier copy.",
-      ...rows.map(row => `${row.recipient} · ${row.packet}: ${stateLabels[row.status]}. ${actions[row.next]}. Next owner: ${owners[row.next]}.`),
-      "No deletion, retention decision, or closure verified. Nothing was transmitted.", "",
-    ].join("\n");
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "synthetic-withdrawal-followup.txt";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
   const packet = <ul className={styles.replies} aria-label="Fictional recipient replies">
     {replies.map(reply => <li key={`${reply.recipient}-${reply.packet}-${reply.kind}`}>
       <strong>{reply.recipient} · {reply.packet}</strong><p>“{quotes[reply.kind]}”</p><small>Withdrawal revision {reply.revision} · Research</small>
@@ -129,10 +99,36 @@ export function RecipientFollowupCase() {
         </li>)}</ul>
         <details><summary>Review the replies</summary>{packet}</details>
         <details><summary>How would we test this against the current process?</summary><p>Compare this action list with a per-recipient privacy ticket using the same deliveries and replies. Measure missed recipients, unsupported closure and time to a usable handoff. Keep the ticket if it is as reliable and takes less work. No pilot results are available.</p></details>
-        <div className={styles.controls}><button className={styles.primary} type="button" onClick={download}>Download follow-up note</button>
+        <OwnerReview variant={variant} />
+        <div className={styles.controls}>
           <button className={styles.secondary} type="button" onClick={() => { reset(); requestAnimationFrame(() => first.current?.focus()); }}>Try these replies again</button></div>
         <small>Nothing was sent. No record, consent setting, or recipient system was changed.</small>
       </section>}
     </div>
   </section>;
+}
+
+function OwnerReview({ variant }: { variant: Variant }) {
+  const [selected, setSelected] = useState("");
+  return <>
+    <p>Which copy should the next owner check?</p>
+    <div className={styles.controls}>
+      {recipientRows(variant).map(row => <button type="button" key={row.packet}
+        className={selected === row.packet ? styles.primary : styles.secondary}
+        aria-pressed={selected === row.packet} onClick={() => setSelected(row.packet)}>
+        Review {row.packet}
+      </button>)}
+    </div>
+    <div aria-live="polite">
+      {recipientRows(variant).filter(row => row.packet === selected).map(row =>
+        <article key={row.packet} aria-label="Owner review">
+          <strong>Synthetic W-02 · {row.recipient} · {row.packet} · {stateLabels[row.status]}</strong>
+          <p>Next owner: {owners[row.next]}. {actions[row.next]}.</p>
+          <p>{row.next === "review-retention" ? "Ask the study office where it still stores copies and which uses it stopped." :
+            row.next === "reconcile-use" ? "Keep both accounts open. Ask who used this copy after withdrawal and when." :
+            row.status === "unobserved" ? "The reply names another copy. Ask the office to verify the reference before relying on it." :
+            "Ask for the last use of this copy and what changed after notice arrived."}</p>
+        </article>)}
+    </div>
+  </>;
 }

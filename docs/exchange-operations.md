@@ -11,9 +11,17 @@
 | Leave out Anna’s name | 5 | 1 | Record numbers alone cannot confirm a name |
 | Then withdraw research permission | 2 | 0 | The study also loses the birth date |
 
+These totals assume the study team requested the birth date and you left its row unchanged. Choose **Number and type** on DX-105 to limit the coordinator to matching the record. Changing the US clinician’s request preserves that choice. **Hold all three** resets every row. Open **Technical evidence** to compare a trial on one request without changing the queue.
+
 The single-request exercise starts separately, with research permission withheld. Technical links show the original choice even when the two exercises differ.
 
-The [queue](../web/src/components/clinical/decision-room.tsx) checks each proposal against the same [synthetic permissions](../web/src/lib/demo.ts) and [all-or-nothing projection](../web/src/lib/packet-projection.ts) used by the detail view. Counts include repeated fields in separate packets. A supported task means the proposed packet contains every field the team requested. No one received it or completed work during this rehearsal.
+The [queue](../web/src/components/clinical/decision-room.tsx) checks each proposal against the same [synthetic permissions](../web/src/lib/demo.ts) and [all-or-nothing projection](../web/src/lib/packet-projection.ts) used by the detail view. Counts include repeated fields in separate packets. A supported task means the proposed packet contains every field the team requested. The coordinator can then compare the date against the fictional pre-1990 cutoff. A return without the date delays the roster row. A return with the date adds another review. Neither action transmits a record, enrolls anyone or establishes real-world completion.
+
+## Brief the next shift
+
+Open [Access review](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) and try reporting the latest refusal. Reveal the earlier release, then compare files A through D. Only the responses change. A has no evidence, B supports one refusal, C contains unrelated refusals and D warrants an investigation. In **Technical evidence**, try adding a response to C that denies access but returns one field. Matching access takes priority over the denial.
+
+Open **What about copies already sent?** and choose actions for the service, North and South. Review the corrected instructions at 09:10. Rewind to 09:03 and prepare a new briefing from the evidence available then. Compare the cost of coordinating separate updates with publishing one shared rule. Both options include checks at every receiving system.
 
 ## Where this fits
 

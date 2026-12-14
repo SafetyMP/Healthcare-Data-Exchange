@@ -82,11 +82,17 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
       for (const path of ["./", "./#operator"]) {
         await page.goto(path);
         await expect(page.locator('[data-case-opening="' + (path === "./" ? "exchange" : "policy") + '"]')).toBeVisible();
-        for (const link of await page.getByRole("main").getByRole("link").all()) {
+        const story = page.getByRole("link", { name: /SafetyMP/ });
+        const key = path === "./" ? "exchange" : "policy";
+        await expect(story).toHaveAttribute("href", "https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/" + key + ".md");
+        await expect(story).toHaveAttribute("target", "_blank");
+        await expect(story).toHaveAttribute("rel", "noopener noreferrer");
+        const navigation = page.getByRole("main").getByRole("link").filter({ hasNotText: /SafetyMP/ });
+        for (const link of await navigation.all()) {
           await expect(link).toHaveAttribute("href", /^#(operator|disclosure)$/);
         }
         await page.getByText("Technical evidence", { exact: true }).click();
-        for (const link of await page.getByRole("main").getByRole("link").all()) {
+        for (const link of await navigation.all()) {
           await expect(link).toHaveAttribute("href", /^#(operator|disclosure|(technical|operator-guide)\/.+\/appendix)$/);
         }
       }

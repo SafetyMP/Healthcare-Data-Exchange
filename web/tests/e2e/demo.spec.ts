@@ -456,7 +456,7 @@ test("unrecognized purpose input cannot alter workflow links", async ({ page }) 
   await expect(page.locator("img[onerror]")).toHaveCount(0);
 });
 
-test("recipient follow-up distinguishes a blocked read from reported handling and exports no patient data", async ({ page }) => {
+test("recipient follow-up distinguishes a blocked read from reported handling and keeps the owner review in the browser", async ({ page }) => {
   const apiCalls: string[] = [];
   page.on("request", request => { if (new URL(request.url()).pathname.split("/").includes("api")) apiCalls.push(request.url()); });
   await page.goto("./#research-request/research");
@@ -475,14 +475,14 @@ test("recipient follow-up distinguishes a blocked read from reported handling an
   await expect(result).toContainText("Acknowledged only");
   await expect(result).toContainText("Restriction reported");
   await expect(result).toContainText("does not pull back");
-  const [download] = await Promise.all([page.waitForEvent("download"), result.getByRole("button", { name: "Download follow-up note" }).click()]);
-  const { readFile } = await import("node:fs/promises");
-  const text = await readFile(await download.path(), "utf8");
-  expect(text).toContain("SYNTHETIC");
-  expect(text).toContain("PACK-R2: Acknowledged only");
-  expect(text).toContain("Next owner: Exchange steward");
+  await expect(page.locator("a[download]")).toHaveCount(0);
+  await result.getByRole("button", { name: "Review PACK-R2" }).press("Enter");
+  const handoff = result.getByRole("article", { name: "Owner review" });
+  await expect(handoff).toContainText("Synthetic W-02");
+  await expect(handoff).toContainText("PACK-R2 · Acknowledged only");
+  await expect(handoff).toContainText("Next owner: Exchange steward");
   await expect(result.getByText("How would we test this against the current process?")).toBeVisible();
-  expect(text).not.toMatch(/Anna|patient-eu|birthDate/);
+  await expect(handoff).not.toContainText(/Anna|patient-eu|birthDate/);
   await followUp.getByRole("combobox", { name: "Recipient replies", exact: true }).selectOption("wrong");
   await expect(result).toHaveCount(0);
   await followUp.getByRole("button", { name: "Read the replies" }).click();
@@ -490,8 +490,13 @@ test("recipient follow-up distinguishes a blocked read from reported handling an
   await followUp.getByRole("button", { name: "Check my handoff" }).click();
   await expect(result).toContainText("No matching disposition observed");
   await expect(result).toContainText("Your handoff fits the evidence");
-  const [updated] = await Promise.all([page.waitForEvent("download"), result.getByRole("button", { name: "Download follow-up note" }).click()]);
-  expect(await readFile(await updated.path(), "utf8")).toContain("PACK-R2: No matching disposition observed");
+  await expect(handoff).toHaveCount(0);
+  await result.getByRole("button", { name: "Review PACK-R2" }).click();
+  await expect(handoff).toContainText("PACK-R2 · No matching disposition observed");
+  await expect(handoff).toContainText("reply names another copy");
+  await result.getByRole("button", { name: "Review PACK-R1" }).click();
+  await expect(handoff).toContainText("PACK-R1 · Restriction reported");
+  await expect(handoff).not.toContainText("reply names another copy");
   await page.setViewportSize({ width: 390, height: 820 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).include("#recipient-followup").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);

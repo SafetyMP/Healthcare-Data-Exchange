@@ -4,7 +4,11 @@
 
 The [exchange director](https://safetymp.github.io/Healthcare-Data-Exchange/) checks what three teams can use and tries a pilot budget. The [privacy lead](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) compares a recorded withdrawal with access history and two offices’ replies about earlier copies. Switching roles keeps each decision in memory until reload. The sharing and withdrawal examples are separate rehearsals.
 
-Open **Technical evidence** below either case to inspect the underlying checks. The appendix link identifies a specific request or shift file. Use the **Back** link at the top to return in one step. Reloading an appendix preserves the linked evidence, while the business exercise starts afresh. [Sharing appendix](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/granted/fields/selected/plan-requested/appendix) · [Access appendix](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide/d/open/gateway/appendix)
+The director can change the study row independently, compare reports about an earlier copy and assign the right owner. Adjust the four pilot assumptions and introduce a forbidden detail to test the stopping rule. The privacy lead can change the access history, prepare a three-part briefing at either cutoff, then compare release costs across two or six systems.
+
+Choose **Technical** in the top bar or open **Technical evidence** below either case. In sharing, choose a request and switch requester or permission. In access review, add a refusal and vary its team or returned fields. The comparison uses local fixtures. Reset the trial to restore the comparison. **Back to my decision** returns to the original choices.
+
+The appendix link identifies a specific request or shift file. Use the **Back** link at the top to return in one step. Reloading an appendix preserves the linked evidence, while the business exercise starts afresh. [Sharing appendix](https://safetymp.github.io/Healthcare-Data-Exchange/#technical/research/granted/fields/selected/plan-requested/appendix) · [Access appendix](https://safetymp.github.io/Healthcare-Data-Exchange/#operator-guide/d/open/gateway/appendix)
 
 The existing stack is **Next.js 16.4.6, React, TypeScript, and Tailwind CSS**. Use
 **Node.js 22** and **npm 10.9.2–10.x**, matching [package.json](package.json).
@@ -40,9 +44,9 @@ or a clinical AI model ran.
 [Open fictional file W-17](https://safetymp.github.io/Healthcare-Data-Exchange/#shift-handoff).
 Anna withdrew research permission at 09:00 UTC. The privacy lead needs three
 actions before the roster meeting. Choose a response for the European gateway
-and for each earlier copy, then check the proposed handoff. Printing or
-downloading gives the supported actions even if a trainee made a different
-choice. No report is sent.
+and for each earlier copy, then check the proposed handoff. Choose the first
+owner to brief. Read the supported action, the question to pursue and
+the two other open tasks in place. No report is sent.
 
 Try 09:03, then 09:10. Changing the cutoff clears the draft. At 09:03 the
 gateway has no matching response on file. North has acknowledged the notice
