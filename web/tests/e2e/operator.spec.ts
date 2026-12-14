@@ -153,3 +153,52 @@ for (const width of [390, 1280]) {
     await expect(page.getByText(/HTTP 200 · allowed/)).toBeVisible();
   });
 }
+
+for (const width of [390, 1280]) {
+  test(`a shared rule still requires local checks and separate consent evidence at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("./#operator");
+    const desk = page.getByRole("region", { name: "Rule rollout" });
+    const press = (name: string) => page.getByRole("button", { name, exact: true }).press("Enter");
+    const report = page.getByRole("status");
+    await expect(page.getByText("healthcare-policy", { exact: true })).toBeVisible();
+    await press("Check both offices");
+    await expect(desk).toContainText("1 of 2 confirmed");
+    await press("Announce completion");
+    await expect(desk).toContainText("Retract the notice");
+    await expect(desk).toContainText("Old rule still in use");
+    await press("Wait for Friday and verify");
+    await expect(desk).toContainText("2 of 2 confirmed · Friday");
+    await expect(page.getByRole("button", { name: "Announce completion" })).toBeFocused();
+    await press("Announce completion");
+    await expect(desk).toContainText("Staff can begin checking individual requests");
+    await press("Publish once");
+    await expect(desk).not.toContainText("Friday");
+    await expect(desk.getByText("Awaiting check")).toHaveCount(2);
+    await press("Announce completion");
+    await expect(desk).toContainText("Correct the notice");
+    await press("Check both offices");
+    await expect(desk).toContainText("West missed the update");
+    await press("Retry and verify West");
+    await press("Announce completion");
+    await expect(desk).toContainText("2 of 2 confirmed · Monday");
+    await expect(desk.getByText("New rule confirmed")).toHaveCount(2);
+    await press("Compare staff time ↓");
+    await expect(page.getByText("Would one shared rule update justify the work?")).toBeFocused();
+    await expect(page.getByRole("region", { name: "Operating cost" })).toContainText("manager’s retry");
+    await press("Follow Anna’s withdrawal ↓");
+    await expect(page.locator("#anna")).toBeFocused();
+    await press("Show full shift");
+    await press("Report that access was allowed");
+    await expect(report).toContainText("Open an investigation");
+    await expect(report).toContainText("cannot tell you which rule");
+    await press("Replay this plan");
+    await expect(desk.getByText("Awaiting check")).toHaveCount(2);
+    await expect(report).toContainText("Open an investigation");
+    await expect(page.getByRole("region", { name: "Operating cost" })).not.toContainText("manager’s retry");
+    await press("Update separately");
+    await expect(desk).not.toContainText("One shared rule published");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}

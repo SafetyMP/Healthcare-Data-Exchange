@@ -1,0 +1,96 @@
+.desk, .withdrawal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(1.5rem, 4vw, 4.25rem);
+  align-items: center;
+}
+.desk { margin: clamp(1rem, 3vw, 2.6rem) 0 1.2rem; }
+.desk .lead h1 {
+  font: 650 clamp(2.6rem, 4.7vw, 4.25rem)/1.04 var(--font-geist-sans);
+  letter-spacing: -.048em;
+  margin: .85rem 0 1rem;
+  text-wrap: balance;
+}
+.desk h1:focus { outline: none; }
+.lead > p:last-of-type, .withdrawal > p {
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.55;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.lead > div, .actions, .bridge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .65rem;
+}
+.lead > div { margin-top: 1.35rem; }
+.logbook {
+  padding: clamp(1rem, 2vw, 1.7rem);
+  background: #172f40;
+  border: 1px solid #436477;
+  border-radius: 1rem;
+}
+.dispatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem;
+  background: #0e202e;
+  padding: .8rem 1rem;
+  border-radius: .45rem;
+}
+.dispatch span { font: 600 .82rem var(--font-geist-mono); color: var(--soft); }
+.offices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  text-align: center;
+}
+.offices > div { position: relative; padding: 2rem .3rem .85rem; color: var(--accent); }
+.offices > div[data-late=true] { color: #ffcc8d; }
+.offices > div::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0 50% auto auto;
+  height: 1.5rem;
+  border-left: 1px solid currentColor;
+}
+.offices > div::after {
+  content: "";
+  position: absolute;
+  top: 1.22rem;
+  left: calc(50% - .3rem);
+  width: .55rem;
+  height: .55rem;
+  background: currentColor;
+  border-radius: 50%;
+}
+.offices h2 { color: var(--ink); }
+.offices p { margin-top: .15rem; font-size: .96rem; }
+.actions { justify-content: center; margin: .45rem 0 1.05rem; }
+.actions button { flex: 1 1 9rem; }
+.finding { color: var(--soft); padding-top: 1rem; border-top: 1px solid var(--line); }
+.finding strong, .finding button { color: var(--ink); }
+.finding button { margin-top: .7rem; }
+.bridge { justify-content: space-between; gap: 0 .4rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+.withdrawal { padding: 2rem 0 1.4rem; }
+.withdrawal div h2 { font-size: clamp(1.4rem, 2.3vw, 2rem); line-height: 1.25; margin-top: .5rem; text-wrap: balance; }
+.budget { margin-top: 1rem; }
+@media (max-width: 860px) {
+  .desk, .withdrawal { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .lead > div { margin-top: .85rem; }
+  .desk .lead h1 { font-size: clamp(2.15rem, 7.7vw, 3.1rem); margin: .45rem 0 .65rem; }
+  .desk .lead button { flex: 1; }
+}
+@media (max-width: 480px) {
+  .desk .lead > p:first-child { font-size: .7rem; letter-spacing: .02em; }
+  .desk .lead button, .desk .actions button { padding-inline: .45rem; font-size: .88rem; }
+  .desk .actions button { flex-basis: 6rem; }
+  .offices { gap: .45rem; }
+  .offices p { font-size: .9rem; }
+}
+.budget > h2 { margin: .55rem 0; font-size: 1.4rem; }
+.budget > p:nth-of-type(2) { max-width: 75ch; color: var(--soft); }
