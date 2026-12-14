@@ -14,7 +14,7 @@ These are pinned source readings, not peer-runtime or customer pilot results.
 
 ## The reviewer’s decision
 
-The new walkthrough puts the visitor in the steward’s role. Read one group of fictional replies, pick a first action, and see a recipient-by-recipient handoff. Source replies remain available after checking an answer. Switching reply sets clears the previous recommendation and download. The original privacy desk, technical evidence, and operator walkthrough stay directly accessible.
+The new walkthrough puts the visitor in the steward’s role. Read one group of fictional replies, pick a first action, and see a recipient-by-recipient handoff. Source replies remain available after checking an answer. Choose either copy to see its owner’s next question. Switching reply sets clears the previous recommendation and owner review. The original privacy desk, technical evidence, and operator walkthrough stay directly accessible.
 
 | What a recipient reports | What the reviewer can say and do |
 | --- | --- |
@@ -23,7 +23,7 @@ The new walkthrough puts the visitor in the steward’s role. Read one group of 
 | Both restriction and continuing use reported for the same copy | Conflicting, not resolved by whichever reply was read last. Reconcile with the recipient’s privacy owner. |
 | A matching restriction report | Restriction **reported**, not independently verified. Refer retention handling to the privacy owner; the report does not establish deletion. |
 
-The evaluator examines only the supplied pre-withdrawal deliveries under the affected purpose and accepts replies scoped to the recipient, packet, purpose, withdrawal revision and observation time. The provided list is not proof that it contains all copies. Lean generates the evidence-state table and checks that acknowledgement alone and contradictory reports cannot count as restriction. TypeScript tests exercise how the synthetic input records are matched. The downloaded note contains only fictional recipient and packet references and the derived actions. The browser does not send a notice, read actual records, change consent, erase a copy, make a retention determination, or decide anyone’s legal obligations.
+The evaluator examines only the supplied pre-withdrawal deliveries under the affected purpose and accepts replies scoped to the recipient, packet, purpose, withdrawal revision and observation time. The provided list is not proof that it contains all copies. Lean generates the evidence-state table and checks that acknowledgement alone and contradictory reports cannot count as restriction. TypeScript tests exercise how the synthetic input records are matched. The on-screen owner review uses only fictional recipient and packet references, handling status and follow-up actions. The browser does not send a notice, read actual records, change consent, erase a copy, make a retention determination, or decide anyone’s legal obligations.
 
 ## What would establish value?
 

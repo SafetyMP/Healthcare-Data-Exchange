@@ -128,8 +128,3 @@
   .timeline li + li { margin-top: .7rem; }
   .timeline li:not(:last-child)::after { bottom: -1.4rem; }
 }
-@media print {
-  .tools, .related, .intro, .report summary, .correction { display: none; }
-  .report { border: none; padding: 0; }
-  .report article { break-inside: avoid; }
-}

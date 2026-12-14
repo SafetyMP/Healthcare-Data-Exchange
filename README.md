@@ -14,6 +14,11 @@ Choose **Leave out Anna’s name**. The US clinician can compare record numbers,
 but still cannot check a list of names. Watch how the number of details
 prepared can go up without another team getting everything it needs.
 
+On the study row, switch between **Number and type** and **Include birth date**.
+Only the latter lets the coordinator check age. Withdraw research permission
+and watch the preview clear. In **Technical evidence**, reverse permission
+for a trial and compare the allowed fields with what the director prepared.
+
 | If you lead… | Try this next |
 | --- | --- |
 | Privacy operations | [Review access after a withdrawal](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) and open **What about copies already sent?** |

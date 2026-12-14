@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
@@ -40,14 +39,17 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
     await expect(page.getByText(/Revise your choice/)).toHaveCount(1);
     await expect(page.getByText("Flag a permitted read", { exact: true })).toBeVisible();
     await audit();
-    const download = page.waitForEvent("download");
-    await page.getByRole("link", { name: "Download briefing" }).click();
-    const text = await readFile(await (await download).path(), "utf8");
-    expect(text).toContain("Flag a permitted read");
-    expect(text).not.toContain("Report only the denial");
+    await expect(page.locator("a[download]")).toHaveCount(0);
+    await expect(page.getByText(/Print briefing|Download briefing/)).toHaveCount(0);
+    await button("Service owner").press("Enter");
+    const handoff = page.getByRole("region", { name: "Next shift briefing" });
+    await expect(handoff).toContainText("Flag a permitted read");
+    await expect(handoff).not.toContainText("Report only the denial");
+    await button("South privacy lead").click();
+    await expect(handoff).toContainText("Which work continued on S-31");
     await button("09:03").click();
     await expect(button("Next record")).toBeDisabled();
-    await expect(page.getByText("Download briefing")).toHaveCount(0);
+    await expect(handoff).toHaveCount(0);
     await expect(page.getByText(/No matching gateway response/)).toBeVisible();
     await radio("Request a gateway check").check();
     await button("Next record").click();
@@ -58,6 +60,9 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
     await button("Check my briefing").click();
     await expect(page.getByText(/Revise your choice/)).toHaveCount(0);
     await expect(page.getByText(/Deletion remains unverified/)).toBeVisible();
+    await button("South privacy lead").click();
+    await expect(handoff).toContainText("Where does South still keep S-31");
+    await expect(handoff).not.toContainText("Which work continued on S-31");
     await button("Start over").click();
     await expect(button("Next record")).toBeDisabled();
     await page.reload();

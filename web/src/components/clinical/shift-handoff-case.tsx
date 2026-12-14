@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, ArrowRight, Download, Printer } from "lucide-react";
+import { ArrowRightLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { clock } from "./operator-model";
 import { briefAt, handoffTimes, type HandoffTime } from "./shift-handoff";
@@ -52,7 +52,7 @@ function Review({ cutoff, restart }: { cutoff: HandoffTime; restart: () => void 
   const [choices, setChoices] = useState<Record<number, string>>({});
   const heading = useRef<HTMLHeadingElement>(null);
   const prior = useRef(0);
-  const { items, title, text, limit } = briefAt(cutoff);
+  const { items, title, limit } = briefAt(cutoff);
   const item = items[index];
   useEffect(() => {
     if (prior.current !== index) {
@@ -75,9 +75,8 @@ function Review({ cutoff, restart }: { cutoff: HandoffTime; restart: () => void 
       </div>
     </article>)}
     <p>{limit}</p>
+    <NextShift cutoff={cutoff} />
     <div className={styles.tools}>
-      <a href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)} download={"W-17-" + cutoff + ".txt"}><Download aria-hidden="true" size={18}/>Download briefing</a>
-      <button type="button" onClick={() => window.print()}><Printer aria-hidden="true" size={18}/>Print briefing</button>
       <button type="button" onClick={restart}>Start over</button>
     </div>
   </section>;
@@ -124,5 +123,32 @@ function Timeline({ item }: { item: ReturnType<typeof briefAt>["items"][number] 
       </li>)}
     </ol>
     {item.empty && <p>{item.empty}</p>}
+  </>;
+}
+
+function NextShift({ cutoff }: { cutoff: HandoffTime }) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const { items } = briefAt(cutoff);
+  const questions = [
+    cutoff === 550 ? "Which permission did the service use at 09:04? Trace the response with the privacy lead." :
+      "Has the service checked the same team and purpose since 09:00? Ask for the response.",
+    "When did North last use N-24? Ask its coordinator for a handling report.",
+    cutoff === 550 ? "Which work continued on S-31? Compare the analyst’s account with the coordinator’s." :
+      "Where does South still keep S-31? Confirm what its restriction covers.",
+  ];
+  return <>
+    <h3>Who will you brief first?</h3>
+    <div className={styles.tools}>
+      {["Service owner", "North coordinator", "South privacy lead"].map((name, i) =>
+        <button type="button" key={name} aria-pressed={selected === i}
+          className={selected === i ? styles.next : undefined} onClick={() => setSelected(i)}>{name}</button>)}
+    </div>
+    <div aria-live="polite">
+      {selected !== null && <section aria-label="Next shift briefing">
+        <strong>{items[selected].title} · {items[selected].action}</strong>
+        <p>{questions[selected]}</p>
+        <p>Still open · {items.filter((_, i) => i !== selected).map(item => item.title).join(" and ")}. No message was sent.</p>
+      </section>}
+    </div>
   </>;
 }
