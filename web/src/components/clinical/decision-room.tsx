@@ -44,8 +44,8 @@ function Masthead({ operator = false }: { operator?: boolean }) {
         <h1 ref={heading} tabIndex={-1}>{operator ? "Did the change reach every team?" : "Make consent travel with the record."}</h1>
       </div>
       <p>{operator
-        ? "Anna withdrew research permission at 09:00. A checkbox tells you what she chose. Before closing her case, check what the records service actually shared and what each study office did with earlier copies."
-        : "Three teams need Anna’s record. Holding everything delays a study. Forwarding the full record exposes her name. You can replace that all-or-nothing choice by checking Anna’s permission and the rules for each team’s purpose."}</p>
+        ? "At 09:00 Anna withdrew research permission. Staff usually check the central record before calling back. Could that miss a later release? Find out what the study team could see and who still has a copy."
+        : "The desk counts records sent. Forwarding Anna’s whole record exposes her name. Holding it delays a study. What’s the least each team needs to finish its work, and what did Anna agree to?"}</p>
     </div>
   </>;
 }
@@ -61,20 +61,41 @@ export function useDecisionRoom() {
   const [choice, setChoice] = useState<PacketPlan>("hold");
   const [withdrawn, setWithdrawn] = useState(false);
   const [research, setResearch] = useState<PacketPlan | null>(null);
+  const [roster, setRoster] = useState<RosterAction>(null);
   const [complete, setComplete] = useState(false);
   const [reply, setReply] = useState<Reply | null>(null);
   const [file, setFile] = useState<FileId>("d");
   return {
-    sharing: { choice, setChoice, withdrawn, setWithdrawn, research, setResearch, pilot: usePilot(), recipient: useRecipient() },
+    sharing: { choice, setChoice, withdrawn, setWithdrawn, research, setResearch, roster, setRoster, pilot: usePilot(), recipient: useRecipient() },
     review: { complete, setComplete, reply, setReply, file, setFile, review: useBriefing(), distribution: useDistribution() },
   };
 }
 
-export function DisclosureQueue({ choice, setChoice, withdrawn, setWithdrawn, research, setResearch, pilot, recipient }: ReturnType<typeof useDecisionRoom>["sharing"]) {
+type RosterAction = "confirm" | "return" | null;
+
+function rosterOutcome(row: ReturnType<typeof reviewRequest>, decision: RosterAction) {
+  if (!row.granted) return "Research permission withdrawn. Keep this row off the roster.";
+  // Read only the projected date. An allowed field may still be absent from the proposal.
+  const birthDate = row.preview[row.packet.indexOf("birthDate")];
+  if (decision === "return") return birthDate
+    ? "This adds a second review. You already have the date needed to decide."
+    : "Returned for a birth date. The row will miss today’s review unless the steward revises the request.";
+  if (decision === "confirm") {
+    if (!birthDate) return "Row still open. You cannot confirm age without the birth date.";
+    return birthDate < "1990-01-01"
+      ? "Age confirmed. The row can go to today’s review. Enrollment is a separate decision."
+      : "The date falls outside the study requirement. Keep the row off the roster.";
+  }
+  if (!row.packet.length) return "The steward has prepared nothing yet.";
+  return birthDate ? "Does this record meet the age requirement?" : "You can match the record. Can you finish the row?";
+}
+
+export function DisclosureQueue({ choice, setChoice, withdrawn, setWithdrawn, research, setResearch, roster, setRoster, pilot, recipient }: ReturnType<typeof useDecisionRoom>["sharing"]) {
   const rows = queue.map(item => {
     const plan = item.purpose === "research" && research ? research : choice === "identifiers" && item.purpose !== "derivative" ? "requested" : choice;
     return reviewRequest(item, plan, item.purpose !== "research" || !withdrawn);
   });
+  const study = rows[0];
   const total = rows.reduce((sum, row) => sum + row.packet.length, 0);
   const ready = rows.filter(row => row.ready).length;
   const held = rows.filter(row => !row.packet.length).length;
@@ -85,21 +106,25 @@ export function DisclosureQueue({ choice, setChoice, withdrawn, setWithdrawn, re
         <div className={styles.tools}>
           <h2 id="business-choice" tabIndex={-1}>How should you respond?</h2>
           <div role="group" aria-label="Review choices">
-            {plans.map(([key, label]) => <button type="button" key={key} aria-pressed={choice === key && (key !== "hold" || rows[0].plan === "hold")}
-              onClick={() => { setChoice(key); if (key === "hold") setResearch(null); }}>{label}</button>)}
+            {plans.map(([key, label]) => <button type="button" key={key} aria-pressed={choice === key && (key !== "hold" || study.plan === "hold")}
+              onClick={() => {
+                setChoice(key);
+                if (key === "hold") setResearch(null);
+                if (key === "hold" || (!research && study.plan === "hold")) setRoster(null);
+              }}>{label}</button>)}
           </div>
         </div>
         <div className={styles.strip} role="status" aria-atomic>
           <strong>{ready} of 3 tasks supported</strong>
           <span>{total} details prepared · {held} {held === 1 ? "request" : "requests"} on hold</span>
-          <p>{choice === "hold" && rows[0].plan === "hold" ? (withdrawn ? "Research must wait. Review the other requests separately so Anna’s change applies only where she intended." :
+          <p>{choice === "hold" && study.plan === "hold" ? (withdrawn ? "Research must wait. Review the other requests separately so Anna’s change applies only where she intended." :
               "Anna initially agreed to all three uses. Your team still needs to check which details it can share across borders.") :
             withdrawn ? "The study team can no longer check Anna’s age. Her other permissions still apply." :
-            rows[0].ready ? "The study team can check Anna’s age." : rows[0].packet.length ?
+            study.ready ? "The study team can check Anna’s age." : study.packet.length ?
             "The coordinator can match the record but cannot check age without the birth date." : "The study request is on hold."}
-            {choice === "hold" && rows[0].plan !== "hold" ? " Both US requests await review." :
+            {choice === "hold" && study.plan !== "hold" ? " Both US requests await review." :
               choice !== "hold" ? " Regional rules still block the US care team’s request." : ""}
-            {choice === "identifiers" ? " The US clinician can compare record numbers but still needs Anna’s name to check the list." :
+            {choice === "identifiers" ? " Two extra details support no extra task. The US clinician can compare numbers but needs a name to check the list." :
               choice === "requested" ? " Try leaving Anna’s name out of the US clinician’s request." : ""}</p>
         </div>
         <ul className={styles.queue}>
@@ -122,25 +147,36 @@ export function DisclosureQueue({ choice, setChoice, withdrawn, setWithdrawn, re
             </div>
             {row.purpose === "research" && <section className={styles.research} aria-label="Study coordinator">
               <div>
-                <strong>DX-105 · What does the coordinator need?</strong>
+                <strong>DX-105 · Choose what to share for the study</strong>
                 <div role="group" aria-label="Study details" className={styles.choices}>
                   {([["hold", "Hold for review"], ["identifiers", "Number and type"], ["requested", "Include birth date"]] as const).map(([key, label]) =>
-                    <button type="button" key={key} aria-pressed={row.plan === key} onClick={() => setResearch(key)}>{label}</button>)}
+                    <button type="button" key={key} aria-pressed={row.plan === key} onClick={() => {
+                      if (row.plan !== key) setRoster(null);
+                      setResearch(key);
+                    }}>{label}</button>)}
                 </div>
               </div>
-              <div aria-live="polite" aria-label="Study preview" role="region">
-                <strong>{row.ready ? "I can check age." : "My roster row is still open."}</strong>
-                <p>{!row.granted ? "Research permission was withdrawn. Nothing is available." :
-                  !row.packet.length ? "I need to match the record and check the birth date." :
-                  row.ready ? "I still need to compare this date with the study requirement." : "I can match the record. I still need the birth date."}</p>
+              <div aria-label="Study preview" role="region">
+                <strong>Now take the coordinator’s seat</strong>
+                <p>Today’s roster requires a birth date before 1990.</p>
                 {row.packet.length > 0 && <p className={styles.preview}>{row.preview.join(" · ")}</p>}
+                <div role="group" aria-label="Roster decision" className={styles.choices}>
+                  <button type="button" aria-pressed={roster === "confirm"} disabled={!row.granted} onClick={() => setRoster("confirm")}>Confirm age</button>
+                  <button type="button" aria-pressed={roster === "return"} disabled={!row.granted} onClick={() => setRoster("return")}>Return to steward</button>
+                </div>
+                <p aria-live="polite">{rosterOutcome(row, roster)}</p>
               </div>
             </section>}
           </li>)}
         </ul>
         <div className={styles.event}>
-          <button type="button" aria-pressed={withdrawn} onClick={() => setWithdrawn(!withdrawn)}>{withdrawn ? "Anna gives permission again" : "Anna withdraws permission"}</button>
+          <button type="button" aria-pressed={withdrawn} onClick={() => { setWithdrawn(!withdrawn); setRoster(null); }}>{withdrawn ? "Anna gives permission again" : "Anna withdraws permission"}</button>
           <p>Try changing Anna’s permission for research alone. {withdrawn ? "The study team must wait." : "Anna currently allows research."} This exercise sends no records.</p>
+        </div>
+        <div className={styles.story}>
+          <a href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/exchange.md" target="_blank" rel="noopener noreferrer">
+            SafetyMP · Would two more details help anyone finish? ↗
+          </a>
         </div>
       </section>
       <div className={styles.nextStep}>
@@ -216,7 +252,7 @@ export function IncidentTimeline({ complete, setComplete, reply, setReply, file,
         <div className={styles.message} role="status" aria-atomic>
           {report && complete && report.access && report.denied ? <>
             <strong>{reply === report.action ? "Open an investigation" : "Report the earlier release"}</strong>
-            <p>At {clock(report.access.at)} the records service released {report.access.fields} details from Anna’s record. The refusal at {clock(report.denied.at)} came too late to undo that release. Have the service owner check which permission it used. Ask the study team what happened to the information. The timing alone cannot explain the gap.</p>
+            <p>At {clock(report.access.at)} the records service released {report.access.fields} details from Anna’s record. The refusal at {clock(report.denied.at)} came too late to undo that release. Keep Anna’s case open. The service owner needs to trace which permission allowed the release. Ask each office separately about earlier copies.</p>
           </> : complete && report && report.denied ? <>
             <strong>{reply === "confirm" ? "Confirm one refusal" : "Narrow your report"}</strong>
             <p>Tell Anna that the service refused this study team’s {clock(report.denied.at)} request because it lacked permission. That answer covers only this request. Earlier copies still need review.</p>
@@ -241,6 +277,11 @@ export function IncidentTimeline({ complete, setComplete, reply, setReply, file,
             {operatorFiles.map(id => <button type="button" key={id} aria-pressed={file === id && complete}
               onClick={() => changeView(true, id)}>File {id.toUpperCase()} · {{ a: "Silence", b: "One reply", c: "Three refusals", d: "Original shift" }[id]}</button>)}
           </div>
+        </div>
+        <div className={styles.story}>
+          <a href="https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/policy.md" target="_blank" rel="noopener noreferrer">
+            SafetyMP · What can we tell Anna about those eight minutes? ↗
+          </a>
         </div>
       </section>
       <Briefing file={file} review={review} />

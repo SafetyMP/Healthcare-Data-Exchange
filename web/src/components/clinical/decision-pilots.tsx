@@ -26,7 +26,7 @@ export function Pilot({ values, setValues, method, setMethod, failed, setFailed 
   const delta = cents / 100 - +values.budget;
   return <details className={styles.followup}>
     <summary>Would a pilot pay for itself?</summary>
-    <p>Test the first year against today’s manual reviews. Change the assumptions or try a faster review. The value of freed time only becomes cash savings if spending falls.</p>
+    <p>Test a year of faster reviews against today’s manual process. Time saved frees staff for other work. Cash savings depend on spending less.</p>
     <div className={styles.choices}>
       {inputs.map(([id, label, min, max]) => <label key={id}>{label}
         <input type="number" required min={min} max={max} value={values[id]}
@@ -54,6 +54,7 @@ export function Pilot({ values, setValues, method, setMethod, failed, setFailed 
       method === "Try a checklist" ? "Give stewards the same requests with a checklist. Keep it if it completes as many tasks safely at lower cost." :
       !valid ? "Correct the assumptions before deciding on a trial." :
       <>{delta < 0 ? "The estimate leaves a funding gap." : "The estimate covers the trial."} Compare both methods on the same requests. Keep the steward in control and send nothing from the trial.</>}</p>
+    <p><strong>What would justify expansion?</strong> Have the director give the pilot and a checklist the same requests. Ask each team what it could finish within Anna’s permission. Count avoidable delays and unnecessary details. Keep the checklist if it does as well in less time.</p>
   </details>;
 }
 
@@ -82,6 +83,7 @@ export function Distribution({ systems, setSystems, shared, setShared }: ReturnT
       <button type="button" aria-pressed={shared === true} onClick={() => setShared(true)}>Test shared updates</button>
     </div>
     <p aria-live="polite">{shared !== null && <strong>Your plan takes {Math.abs(difference)} {difference < 0 ? "more" : "fewer"} minutes a month. </strong>}
-      These are illustrative estimates. Have the operations lead time the checks and recovery work. A rule update alone cannot prove a withdrawal reached each system.</p>
+      {systems === 2 ? "At this scale the shared service takes more time to run than it saves." : "That estimate assumes every system still gets checked."}</p>
+    <p><strong>Before changing how rules reach teams</strong>, have operations try both approaches on the same systems. Time the updates, checks and repairs. Have the privacy lead count unverified systems and copies with no clear answer. Keep the current process unless shared updates save time without increasing either count. These figures are estimates.</p>
   </details>;
 }

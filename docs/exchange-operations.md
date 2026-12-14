@@ -15,7 +15,7 @@ These totals assume the study team requested the birth date and you left its row
 
 The single-request exercise starts separately, with research permission withheld. Technical links show the original choice even when the two exercises differ.
 
-The [queue](../web/src/components/clinical/decision-room.tsx) checks each proposal against the same [synthetic permissions](../web/src/lib/demo.ts) and [all-or-nothing projection](../web/src/lib/packet-projection.ts) used by the detail view. Counts include repeated fields in separate packets. A supported task means the proposed packet contains every field the team requested. No one received it or completed work during this rehearsal.
+The [queue](../web/src/components/clinical/decision-room.tsx) checks each proposal against the same [synthetic permissions](../web/src/lib/demo.ts) and [all-or-nothing projection](../web/src/lib/packet-projection.ts) used by the detail view. Counts include repeated fields in separate packets. A supported task means the proposed packet contains every field the team requested. The coordinator can then compare the date against the fictional pre-1990 cutoff. A return without the date delays the roster row. A return with the date adds another review. Neither action transmits a record, enrolls anyone or establishes real-world completion.
 
 ## Brief the next shift
 

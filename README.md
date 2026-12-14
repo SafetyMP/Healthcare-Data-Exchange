@@ -1,11 +1,17 @@
 # Healthcare Data Exchange
 
-**Make consent travel with the record.** Every team that asks for Anna’s
-information should have to check what she agreed to for that purpose.
-If she changes her mind, the exchange should be able to show where
-access stopped and which teams still need to follow up.
+**Make consent travel with the record.** A busy exchange counts records sent.
+The study coordinator counts completed roster entries. What is the
+smallest set of details Anna agreed to share that lets the team do its job?
 
 [**Run the disclosure exercise**](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Replay a withdrawal](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Documentation](docs/README.md)
+
+The two SafetyMP cases follow the handoff. [Would two more details help
+anyone finish?](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/exchange.md)
+asks what to measure before funding a faster exchange. [Eight minutes after
+withdrawal](https://github.com/SafetyMP/SafetyMP/blob/main/docs/lessons/policy.md)
+asks what the privacy lead owes Anna when the central record changes but
+two offices already have copies.
 
 ## Try the privacy desk case
 
@@ -14,9 +20,10 @@ Choose **Leave out Anna’s name**. The US clinician can compare record numbers,
 but still cannot check a list of names. Watch how the number of details
 prepared can go up without another team getting everything it needs.
 
-On the study row, switch between **Number and type** and **Include birth date**.
-Only the latter lets the coordinator check age. Withdraw research permission
-and watch the preview clear. In **Technical evidence**, reverse permission
+On DX-105, choose **Number and type**. As coordinator, try to confirm age
+before today’s roster review. Return the row to the steward, choose
+**Include birth date** and try again. Withdraw research permission and
+watch the preview and decision clear. In **Technical evidence**, reverse permission
 for a trial and compare the allowed fields with what the director prepared.
 
 | If you lead… | Try this next |

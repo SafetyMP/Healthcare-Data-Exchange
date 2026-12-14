@@ -280,6 +280,7 @@
 }
 .research > div:last-child { border-left: 2px solid var(--rail); padding-left: 1rem; }
 .research p, .variants p { font-size: .95rem; color: var(--soft); }
+.research .choices + p { margin-top: .55rem; }
 .research .preview { font: 550 .9rem/1.7 var(--font-geist-mono); color: var(--accent); }
 .variants { padding: 1.1rem 1.6rem; }
 .variants strong { color: var(--ink); }
@@ -305,7 +306,7 @@
 }
 .followup select { white-space: normal; }
 .followup input:invalid { border: 2px solid #ab2340; }
-.followup button:disabled { color: var(--soft); border-style: dashed; cursor: default; }
+.frame button:disabled { color: var(--soft); border-style: dashed; cursor: default; }
 .followup .toggle { display: flex; gap: .65rem; padding: .75rem 0; cursor: pointer; }
 .followup .toggle input { width: 1.25rem; accent-color: var(--accent); }
 .frame :is(input, select, summary):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -337,7 +338,7 @@
 @media (max-width: 600px) {
   .choices label { width: 100%; }
   .research .choices { display: grid; grid-template-columns: 1fr 1fr; }
-  .research .choices button:last-child { grid-column: 1 / -1; }
+  .research .choices button:nth-child(3) { grid-column: 1 / -1; }
 }
 
 .byline {
@@ -371,4 +372,10 @@
   .night .label { font-size: .66rem; letter-spacing: .01em; }
   .night .byline button.jump { font-size: .78rem; }
   .frame .intro h1 { font-size: 2rem; }
+}
+
+.story { padding: 0 1.6rem .7rem; }
+.story a { text-wrap: pretty; font-weight: 550; line-height: 1.65; }
+@media (max-width: 720px) {
+  .story { padding-inline: 1rem; }
 }
