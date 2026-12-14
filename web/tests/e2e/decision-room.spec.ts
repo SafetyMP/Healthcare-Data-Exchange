@@ -137,7 +137,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
       await page.getByRole("button", { name: "Leave out Anna’s name" }).press("Enter");
       await expect(result).toContainText("Time to check age");
       await expect(result).toContainText("5 details prepared · 2 US tasks restricted");
-      await expect(page.getByRole("main")).not.toContainText(/packet|extract|gateway|HTTP|JSON/i, { useInnerText: true });
+      await expect(page.getByRole("main")).not.toContainText(/packet|extract|gateway|HTTP|JSON|patient-eu-001|Developer trace|resourceType|birthDate/i, { useInnerText: true });
       await expect(page.getByText("Number match only")).toBeVisible();
       await expect(page.getByText("Name withheld").last()).toBeVisible();
       await audit(page);
@@ -186,7 +186,7 @@ if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
       await expect(status).toContainText("Report the earlier release");
       await page.getByRole("button", { name: "Report that access was allowed" }).click();
       await expect(status).toContainText("Open an investigation");
-      await expect(page.getByRole("main")).not.toContainText(/packet|permitted read|gateway|HTTP|JSON/i, { useInnerText: true });
+      await expect(page.getByRole("main")).not.toContainText(/packet|permitted read|gateway|HTTP|JSON|patient-eu-001|Developer trace|resourceType|birthDate/i, { useInnerText: true });
       await expect(status).toContainText("The refusal at 09:08 came too late");
       await audit(page);
       await page.getByText("What about copies already sent?").press("Enter");

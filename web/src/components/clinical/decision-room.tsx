@@ -93,6 +93,17 @@ function time(minute: number) {
   return (11 + Math.floor(minute / 60)) + ":" + String(minute % 60).padStart(2, "0");
 }
 
+function studyPreview(row: Study) {
+  return row.packet.map((field, index) => {
+    const value = row.preview[index];
+    if (field === "id") return "Record ending " + value.slice(-3);
+    if (field === "birthDate") {
+      return "Born " + new Date(value).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+    }
+    return value;
+  }).join(" · ");
+}
+
 function rosterOutcome(row: Study, decision: RosterAction, onTime: boolean) {
   if (!row.granted) return "Research permission withdrawn. Keep Anna off the list.";
   if (!row.packet.length) return "No details to check. Ask the records desk for a separate review.";
@@ -210,7 +221,7 @@ export function DisclosureQueue({ route, setRoute, arrival, setArrival, minutes,
             </div>
             {row.purpose === "research" && !held && <section className={styles.research} aria-label="Study coordinator">
               <div>
-                <strong>DX-105 · What would you give the coordinator?</strong>
+                <strong>What would you give the coordinator?</strong>
                 <div role="group" aria-label="Study details" className={styles.choices}>
                   {([["hold", "Hold for review"], ["identifiers", "Number and type"], ["requested", "Include birth date"]] as const).map(([key, label]) =>
                     <button type="button" key={key} disabled={!row.granted} aria-pressed={row.plan === key} onClick={() => {
@@ -223,7 +234,7 @@ export function DisclosureQueue({ route, setRoute, arrival, setArrival, minutes,
               <div aria-label="Study preview" role="region">
                 <strong>Take the coordinator’s seat</strong>
                 <p>The study requires a birth date before 1990.</p>
-                {row.packet.length > 0 && <p className={styles.preview}>{row.preview.join(" · ")}</p>}
+                {row.packet.length > 0 && <p className={styles.preview}>{studyPreview(row)}</p>}
                 <div role="group" aria-label="Roster decision" className={styles.choices}>
                   <button type="button" aria-pressed={roster === "confirm"} disabled={!row.granted} onClick={() => setRoster("confirm")}>Confirm age</button>
                   <button type="button" aria-pressed={roster === "return"} disabled={!row.granted} onClick={() => setRoster("return")}>Return to steward</button>
@@ -261,7 +272,11 @@ export function DisclosureQueue({ route, setRoute, arrival, setArrival, minutes,
           {rows.map(row => <a key={row.id} href={caseLink(row.purpose, row.granted, "fields", "selected", false, row.plan) + "/appendix"}>
             Technical details for {row.team} <ArrowRight aria-hidden size={15} /></a>)}
         </nav>
-        <button type="button" onClick={() => focusSection("business-choice")}>Back to my decision</button>
+        <button type="button" onClick={event => {
+          const details = event.currentTarget.closest("details");
+          if (details) details.open = false;
+          focusSection("business-choice");
+        }}>Back to my decision</button>
       </details>
     </div>
   </div>;
