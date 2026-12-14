@@ -22,10 +22,9 @@ keywords:
   - opal
   - reference-implementation
 abstract: >-
-  A guided synthetic demo of purpose-specific consent, requesting-team permissions,
-  and regional healthcare data access. The browser workspace uses deterministic
-  fixtures and tab-local activity, with a nine-checkpoint walkthrough hosted on
-  GitHub Pages. A separate local reference backend uses FHIR R4, HAPI stores,
-  a Go gateway, OPA policy, and OPAL consent distribution. The project supports
-  learning, product review, and implementation experiments; it is not a clinical
-  system, production health information exchange, or certification claim.
+  A reference implementation of purpose-specific access to synthetic healthcare
+  records. A Go gateway filters FHIR R4 data from regional HAPI stores using
+  Open Policy Agent rules and consent distributed through OPAL. Two separate
+  browser exercises cover study enrollment and the investigation of a consent
+  withdrawal. They use fictional data and do not contact the gateway.
+  The project supports education and implementation experiments only.
