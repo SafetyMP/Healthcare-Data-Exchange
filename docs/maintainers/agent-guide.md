@@ -1,7 +1,7 @@
 # Agent guide
 
 This guide supports bounded work on Healthcare Data Exchange. Start with the
-[root contract](../AGENTS.md) and the user's current request; retrieve the sections
+[root contract](../../AGENTS.md) and the user's current request; retrieve the sections
 and source files needed for that task. Existing documentation and historical
 receipts describe evidence and scope, not renewed authorization.
 
@@ -25,8 +25,8 @@ view is a browser-session record, not a durable server audit log. The AI page
 illustrates an oversight requirement; no clinical model runs in the browser demo.
 The local gateway mode is also a synthetic reference, not a production service.
 
-The [product mandate](product-mandate.md), [project overview](../README.md),
-[web guide](../web/README.md), and [documentation index](README.md) provide broader
+The [product mandate](../reference/product-mandate.md), [project overview](../../README.md),
+[web guide](../../web/README.md), and [documentation index](../README.md) provide broader
 context. Architecture documents and ADRs explain the backend reference; they do
 not establish that the hosted static demo runs those services.
 
@@ -73,7 +73,7 @@ those checks, not a claim about all users or all accessibility requirements.
 Retain Next.js, React, TypeScript, Tailwind, the existing Go module, and the Python
 service configurations. Do not add a replacement stack or bypass checks for a
 documentation or interface task. Path-specific conventions are in
-[`.github/instructions/`](../.github/instructions/).
+[`.github/instructions/`](../../.github/instructions/).
 
 ## Routes and state
 
@@ -100,7 +100,7 @@ when request parameters or consent change.
 
 ## Local backend reference
 
-Follow [the root setup guide](../README.md) for Docker, Go, Python, and PyYAML
+Follow [the local setup guide](../operations/backend.md) for Docker, Go, Python, and PyYAML
 prerequisites. The frontend can be used without Docker in static mode.
 
 ```bash
@@ -139,8 +139,8 @@ current authorized runtime scope. Never restart retained stopped jobs by inferen
 Live consent decisions consume OPAL's `data.consent`, not a request-supplied flag.
 This repository owns `policy/`; `healthcare-policy` is a mirror. After Rego changes,
 run the existing sync script before the runtime demo or claiming current OPAL
-policy. Preserve the [threat model](adr/0000-threat-model.md), its
-[machine-readable scope](../specs/threat-model.yaml), and fail-closed tests.
+policy. Preserve the [threat model](../adr/0000-threat-model.md), its
+[machine-readable scope](../../specs/threat-model.yaml), and fail-closed tests.
 
 ## Safety, authority, and delivery
 
@@ -151,7 +151,7 @@ verified per-cell credentials; a query parameter cannot establish jurisdiction.
 Do not weaken human oversight, tenancy, or minimum-necessary restrictions.
 
 Preserve existing edits, evidence, pins, `.harness/`, and `.corp-harness/`. Historical
-phase-3 work remains halted in [the mandate](../specs/MANDATE.md). New scoped work
+phase-3 work remains halted in [the mandate](../../specs/MANDATE.md). New scoped work
 does not resume it or any archived Ecosystem, Frontier, or C02 runtime. Applicable
 corporate handoffs and digest rules remain in the
 [factory overlay](factory-overlay.md); never alter approval state or self-approve.
@@ -168,5 +168,5 @@ separate observations. Preserve certification and production-readiness limits.
 The two matching `llms.txt` files provide a small public reading index. This is a
 supplemental emerging proposal, not a search-engine standard or a guarantee of
 indexing, ranking, model ingestion, or citations. See
-[discovery documentation](maintainers/discoverability.md). It supplements navigable human
+[discovery documentation](discoverability.md). It supplements navigable human
 documentation; it does not replace it or authorize agent actions.

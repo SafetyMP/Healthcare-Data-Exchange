@@ -1,7 +1,7 @@
 # Glossary — Healthcare Data Exchange
 
 Terms used by the guided demo and its separate reference backend. The
-[product mandate](../product-mandate.md) defines scope; the [architecture](../architecture/overview.md)
+[product mandate](product-mandate.md) defines scope; the [architecture](../architecture/overview.md)
 explains the two execution modes.
 
 | Term | Meaning in this project |

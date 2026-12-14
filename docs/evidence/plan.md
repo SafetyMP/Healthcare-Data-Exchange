@@ -6,7 +6,7 @@
 > implementation mandate. The commands, activation steps, dates, and authority
 > examples below are retained for provenance, not instructions for new work.
 
-**Status:** Historical; superseded by the [current product scope](../product-mandate.md)
+**Status:** Historical; superseded by the [current product scope](../reference/product-mandate.md)
 and [roadmap](../operations/roadmap.md) on November 14, 2026.
 
 Healthcare Data Exchange now leads with a guided synthetic browser demo of consent,

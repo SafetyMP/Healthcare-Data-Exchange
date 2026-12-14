@@ -3,7 +3,7 @@
 Healthcare Data Exchange is a synthetic guided browser demonstration with a
 separate reference backend. Neither path establishes legal compliance, clinical
 safety, certification, an authorization to operate (ATO), or permission to process
-real health data. The [product mandate](../product-mandate.md) defines the current
+real health data. The [product mandate](../reference/product-mandate.md) defines the current
 scope.
 
 ## What an observation supports
@@ -33,7 +33,7 @@ stack. None of these results can substitute for another execution path or for
 verification of a deployed site. Record the revision, command and result when
 claiming a check passed.
 
-The [security policy](../../SECURITY.md), [threat model](../../specs/threat-model.yaml),
+The [security policy](../../.github/SECURITY.md), [threat model](../../specs/threat-model.yaml),
 and [architecture](overview.md) document implementation boundaries. This page does
 not declare those checks passed merely because their scripts exist.
 

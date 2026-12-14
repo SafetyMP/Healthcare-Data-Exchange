@@ -1,6 +1,6 @@
 # Trace the disclosure decision in code
 
-[Documentation](../README.md) · [Browser case](../exchange-operations.md) · [Reference stack](../../README.md#run-the-reference-backend)
+[Documentation](../README.md) · [Browser case](../operations/exchange-operations.md) · [Reference stack](../../README.md#run-the-reference-backend)
 
 Run commands from the repository root unless indicated otherwise. Use synthetic fixtures only.
 

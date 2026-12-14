@@ -8,7 +8,7 @@ to establish that a particular revision was exercised successfully.
 
 | Source | What to use it for |
 |---|---|
-| [Project overview](../../README.md) and [product mandate](../product-mandate.md) | Current identity, intended audience, scope and limits |
+| [Project overview](../../README.md) and [product mandate](product-mandate.md) | Current identity, intended audience, scope and limits |
 | [Web README](../../web/README.md) | Browser development, demo build and verification commands |
 | [Demo functions](../../web/src/lib/demo.ts) | Fictional patients, consent, regional decisions, limited fields and Activity |
 | [Walkthrough definitions](../../web/src/lib/walkthrough.ts) | Nine checkpoints and matching action requirements |
@@ -30,7 +30,7 @@ to establish that a particular revision was exercised successfully.
 | [Compose stack](../../deploy/docker-compose.yml) and [synthetic samples](../../fhir/samples/) | Reference services and fixture data |
 | [Threat model](../../specs/threat-model.yaml) and [ADR 0000](../adr/0000-threat-model.md) | Caller and trust boundaries |
 | [Hermetic verification](../../scripts/verify.sh), [cooperative demo](../../scripts/demo.sh), [adversarial checks](../../scripts/adversarial.sh) | Separate scopes of backend verification |
-| [Security policy](../../SECURITY.md) | Supported scope and reporting process |
+| [Security policy](../../.github/SECURITY.md) | Supported scope and reporting process |
 
 ## Technical background
 

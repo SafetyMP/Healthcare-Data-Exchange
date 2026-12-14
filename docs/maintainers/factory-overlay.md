@@ -2,12 +2,12 @@
 
 This file is the SafetyMP corporate/site overlay previously at the root of
 `AGENTS.md`. Public contributors and coding agents should start at
-[AGENTS.md](../AGENTS.md). Do not treat this overlay as the community contract.
+[AGENTS.md](../../AGENTS.md). Do not treat this overlay as the community contract.
 
 Corporate/site overlay (`site_id: healthcare-exchange`) plus **multi-repo harness**
 (`.harness/`) for policy sync with healthcare-policy. Do not archive or remove `.harness/`.
 
-Prior Cursor Harness v4 AGENTS snapshot: `_archives/harness-v4/`. Live control plane for
+The [prior Cursor Harness v4 AGENTS snapshot](../evidence/archive/harness-v4/) is archived. Live control plane for
 corp-site delivery is `.corp-harness/` + site agents/skills/rules.
 
 ## Gates
@@ -26,7 +26,7 @@ Never edit corporate approval state or self-approve.
 ## Multi-repo harness (kept live)
 
 This repo is the **canonical** agent root for the CHEX subsystem. See `specs/portfolio.yaml`
-and [ADR 0007](adr/0007-opal-policy-mirror.md).
+and [ADR 0007](../adr/0007-opal-policy-mirror.md).
 
 | Repo | Role | Agent edits |
 |------|------|-------------|

@@ -3,7 +3,7 @@
 Healthcare Data Exchange has two execution modes: a guided synthetic browser demo
 and a separate FHIR/OPA/OPAL reference backend. The public demo runs locally in the
 visitor's browser; its decisions do not establish that backend services ran.
-The [project overview](../../README.md) and [product mandate](../product-mandate.md)
+The [project overview](../../README.md) and [product mandate](../reference/product-mandate.md)
 define the current scope.
 
 ## Browser demo

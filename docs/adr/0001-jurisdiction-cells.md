@@ -43,6 +43,6 @@ Cross-cell communication carries **routing tokens and policy context**, not pati
 
 ## References
 
-- [product-mandate.md](../product-mandate.md)
+- [product-mandate.md](../reference/product-mandate.md)
 - REF-FED-02 (SA-9(5))
 - REF-EHDS-01
