@@ -5,6 +5,8 @@ It verifies the caller, checks consent and regional rules with Open Policy Agent
 (OPA), then filters the response from the EU or US HAPI FHIR store. A separate
 Python service publishes consent changes through OPAL.
 
+[Code map](#developer-guide) · [Run services](#run-the-reference-backend) · [Run the UI](#run-the-browser-demo-locally) · [Test](#verification-and-evidence)
+
 ## Business demos
 
 Two browser simulations use fictional records and timings. Neither contacts the
@@ -18,17 +20,45 @@ gateway or sends patient data. Each decision can be completed without opening
 
 ## Developer guide
 
-| Start here | Follow the code |
-| --- | --- |
-| Patient read | [Gateway routes](services/gateway/cmd/gateway/main.go) → [GetPatient](services/gateway/internal/handlers/handlers.go) → [OPA rule](policy/authz.rego) → [FHIR client](services/gateway/internal/fhir/client.go) |
-| Consent update | [Consent service](services/consent-service/chex_consent/main.py) → [OPAL publisher](services/consent-service/chex_consent/opal_publish.py) → [receiver check](scripts/observe_receiver.py) |
-| Browser simulation | [Request and response trials](web/src/components/clinical/decision-checks.tsx) use [local fixtures](web/src/lib/demo.ts), [field projection](web/src/lib/packet-projection.ts) and [access history](web/src/components/clinical/operator-model.ts). |
+Start at the [gateway routes](services/gateway/cmd/gateway/main.go) for an
+HTTP request or the [web adapter](web/src/lib/api.ts) for a user action.
+The [Compose stack](deploy/docker-compose.yml) runs the gateway, three Python
+services, two HAPI FHIR stores with PostgreSQL, OPA and OPAL. The [Next.js build](web/next.config.ts)
+selects either a gateway proxy or a browser-only export.
 
-This repository owns the [canonical rules](policy/). The
-[healthcare-policy mirror](https://github.com/SafetyMP/healthcare-policy)
-publishes a copy. A matching rule version alone cannot establish whether a
-receiver applied a consent change. See the [architecture](docs/architecture/overview.md),
-[data flows](docs/architecture/data-flows.md) and [disclosure checks](docs/architecture/disclosure.md).
+### Follow a patient read
+
+| Stage | Implementation | Check |
+| --- | --- | --- |
+| Resolve a subject or preferred identifier | [Identity service](services/identity-broker/chex_identity/main.py) supports lookup and in-memory registration. The [Go broker](services/gateway/internal/broker/broker.go) tries configured routing when remote resolution fails. | [Registration](services/identity-broker/tests/test_identity.py) · [Fallback](services/gateway/internal/broker/broker_test.go) |
+| Establish the caller | [Credential stubs](services/gateway/internal/principal/broker.go) and [request context](services/gateway/internal/requester/requester.go) derive jurisdiction and purpose inputs independently of the patient’s [home cell](config/routing.yaml). | [Principal](services/gateway/internal/principal/broker_test.go) · [Requester](services/gateway/internal/requester/requester_test.go) |
+| Decide access | [GetPatient](services/gateway/internal/handlers/handlers.go) asks [OPA](services/gateway/internal/pep/opa.go) to check the subject’s grant, exchange-purpose code and regional rules. A permitted cross-region derivative read gets only `id` and `resourceType`. | [Rego cases](policy/authz_test.rego) · [Lean comparison](scripts/check-opa-consent.sh) |
+| Return fields | The [FHIR client](services/gateway/internal/fhir/client.go) validates the patient ID and resource type, then projects top-level fields. Failed configured reads cannot silently return [local samples](fhir/samples/). The gateway also exposes health and [US capability metadata](fhir/capability/us-cell.json). | [Client tests](services/gateway/internal/fhir/client_test.go) · [Disclosure conformance](services/gateway/internal/handlers/disclosure_test.go) |
+| Record activity | The [audit sink](services/gateway/internal/audit/sink.go) writes JSON Lines. The [key store](services/gateway/internal/crypto/keystore.go) provides tenant-scoped pseudonyms and encryption. A tenant erasure marker blocks later reads but cannot recall external copies. | [Key tests](services/gateway/internal/crypto/keystore_test.go) · [Gateway behavior](services/gateway/internal/handlers/handlers_test.go) |
+
+### Follow a change
+
+| Path | Implementation | Check |
+| --- | --- | --- |
+| Patient consent | The [admin endpoint](services/gateway/internal/handlers/handlers.go) forwards grants and revocations to the [consent service](services/consent-service/chex_consent/main.py). Each write gets a revision. [OPAL publication](services/consent-service/chex_consent/opal_publish.py) and [receiver observation](scripts/observe_receiver.py) are separate steps. | [Mutations](services/consent-service/tests/test_consent.py) · [Publisher](services/consent-service/tests/test_opal_publish.py) · [Receiver](scripts/test_receiver_observation.py) |
+| Policy distribution | This repository owns [Rego](policy/authz.rego). The [sync tool](scripts/sync-policy-repo.sh) can push deployment files to [healthcare-policy](https://github.com/SafetyMP/healthcare-policy). Compare the named files and contents using the [cross-repository check](scripts/check-portfolio-cross-repo.sh). A matching publication cannot confirm receiver activation. | [Bundle tests](scripts/test_policy_publication.py) · [Mirror tests](https://github.com/SafetyMP/healthcare-policy/blob/main/scripts/test-canonical-publication.sh) |
+| AI oversight | The [governance stub](services/ai-governance/chex_ai_governance/main.py) registers models and records fixed-output decisions in memory. Approval and rejection are service endpoints. The [UI](web/src/app/ai-triage/page.tsx) stops at pending review. No clinical inference runs. | [Pending and approved states](services/ai-governance/tests/test_main.py) |
+
+### Explore the web application
+
+Open **Technical** in either business case and choose **Browse**. The exchange
+explorer runs the [fixture evaluator](web/src/lib/demo.ts) for four synthetic
+patients. The policy explorer compares example files to show why a digest alone
+can miss an empty addition. Neither explorer writes consent or runs a service.
+
+| Surface | Entry points | Check |
+| --- | --- | --- |
+| Decisions and funding | [Timing and disclosure](web/src/components/clinical/decision-room.tsx) · [Pilot costs](web/src/components/clinical/decision-pilots.tsx) · [Technical explorer](web/src/components/clinical/feature-explorer.tsx) | [Decision tests](web/tests/e2e/decision-room.spec.ts) · [Inline journeys](web/tests/e2e/inline.spec.ts) |
+| Rule rollout and earlier copies | [Office checks](web/src/components/clinical/operator-timeline.tsx) · [Access history](web/src/components/clinical/operator-model.ts) · [Recipient follow-up](web/src/lib/recipient-followup.ts) · [Shift briefing](web/src/components/clinical/shift-handoff.ts) | [Access tests](web/tests/unit/operator.test.mjs) · [Copies](web/tests/unit/recipient-followup.test.mjs) · [Shift](web/tests/unit/shift-handoff.test.mjs) |
+| Task workspace | [Identity](web/src/app/identity/page.tsx) · [Patient access](web/src/app/patients/page.tsx) · [Consent](web/src/app/consent/page.tsx) · [Tab activity](web/src/app/activity/page.tsx) · [Guided checks](web/src/lib/walkthrough.ts) | [Adapter](web/tests/unit/api.test.mjs) · [Walkthrough](web/tests/e2e/walkthrough.spec.ts) |
+
+See [architecture](docs/architecture/overview.md), [data flows](docs/architecture/data-flows.md)
+and [disclosure contracts](docs/architecture/disclosure.md) for the boundaries of these checks.
 
 ## Run the reference backend
 
@@ -38,12 +68,23 @@ the stack, exercise a read and withdrawal, then stop the services.
 ```bash
 ./scripts/run-dev.sh
 ./scripts/demo.sh
+./scripts/adversarial.sh
 ./scripts/teardown-dev.sh
 ```
 
-The probe resets synthetic erasure markers. Teardown retains data volumes.
-See [local setup](docs/operations/backend.md) for the gateway-backed UI and
-additional checks. This reference stack has no clinical or compliance certification.
+These scenarios reset synthetic erasure markers. Teardown retains data volumes.
+For the [gateway workspace](web/src/components/clinical/gateway-reference.tsx), start
+the stack and run `npm ci` and `npm run dev` from `web/` with `NEXT_PUBLIC_DEMO_MODE`
+unset. Open `http://localhost:3100/` to check gateway health and read US FHIR
+metadata on demand. A successful check does not establish downstream availability.
+Follow identity → patient access → consent → repeat the read. The consent write
+requires an admin token. Activity explains where to inspect server records.
+
+The US capability statement is a draft. The Patient subset has working examples,
+while Consent and Observation have partial coverage. Tenant erasure and audit
+review remain outside this UI. See [local setup](docs/operations/backend.md)
+and [workspace tests](web/tests/e2e/smoke.spec.ts). This reference stack has
+no clinical or compliance certification.
 
 ## Run the browser demo locally
 
@@ -60,7 +101,10 @@ Open `http://127.0.0.1:3100/Healthcare-Data-Exchange/`. See [web development](we
 
 ## Verification and evidence
 
-- **Services** · From the root, run `./scripts/verify.sh` for the [policy tests](policy/authz_test.rego), [gateway disclosure tests](services/gateway/internal/handlers/disclosure_test.go) and Python checks. [Prerequisites](docs/operations/backend.md#verification-and-evidence) include Go, Python and Lean.
+- **Services** · From the root, run `./scripts/verify.sh` for the [policy tests](policy/authz_test.rego), [gateway disclosure tests](services/gateway/internal/handlers/disclosure_test.go) and Python checks. [Prerequisites](docs/operations/backend.md#verification-and-evidence) include Go 1.26.12+, Python 3.12+, PyYAML, curl and Elan. The first run may download OPA and install Python packages.
+- **Publication** · Run `python3 scripts/test_policy_publication.py`. Set `CHEX_PORTFOLIO_MIRROR_PATH` to a trusted mirror checkout before running `./scripts/check-portfolio-cross-repo.sh`. Without it the check skips. Avoid running the sync tool for verification.
 - **Browser** · From `web/`, run `npx playwright install chromium` once, then `npm run verify:demo` for unit tests, type checking, static export and [browser journeys](web/tests/e2e/inline.spec.ts).
+- **Gateway UI** · Run `npm run verify` from `web/` for a server build and smoke checks. To exercise the actual stack, run the Compose scenarios above.
+- **Browser models** · From `web/`, run `node --experimental-strip-types formal/check-packets.mjs` and `lean -DwarningAsError=true --run formal/RecipientFollowup.lean`. The [Pages workflow](.github/workflows/pages.yml) checks field projections and generated recipient rules.
 
 [Documentation](docs/README.md) · [Contribute](.github/CONTRIBUTING.md) · [Support](.github/SUPPORT.md) · [Security](.github/SECURITY.md) · [Apache 2.0](LICENSE) · [Notice](NOTICE)

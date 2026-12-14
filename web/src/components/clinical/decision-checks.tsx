@@ -1,5 +1,6 @@
 "use client";
 
+import { ExploreButton, FeatureExplorer } from "./feature-explorer";
 import { SourceTrace } from "./source-trace";
 
 import { useState } from "react";
@@ -60,6 +61,7 @@ export function ScopeCheck({ rows }: { rows: Review[] }) {
     "projectFields → [" + other.packet.join(", ") + "]";
   return <section className={styles.lab} aria-label="Field comparison">
     <h2>Replay a request against the local rules</h2>
+    <ExploreButton project="exchange" />
     <p>Anna’s record is in the EU. Keep the purpose fixed and change one input. This simulation never calls a live service or changes the queue.</p>
     <div className={styles.choices}>
       <label>Request to trace<select value={index} onChange={e => { setIndex(Number(e.target.value)); setTrial("same"); }}>
@@ -80,6 +82,7 @@ export function ScopeCheck({ rows }: { rows: Review[] }) {
       other.allowed.length && !other.packet.length ? "One forbidden detail blocks the whole proposal. Narrow the selection before trying again." :
       "Only proposed fields within the allowance can be prepared. This check cannot establish delivery."}</p>
     <SourceTrace project="exchange" result={other.id + " · " + other.requester + " · " + other.purpose + " / " + result} />
+    <FeatureExplorer project="exchange" />
   </section>;
 }
 
@@ -97,6 +100,7 @@ export function EvidenceCheck({ file }: { file: FileId }) {
   const after = assessObservations(shift, result ? [...base, additional] : base);
   return <section className={styles.lab} aria-label="Observation comparison">
     <h2>Test a response from the records service</h2>
+    <ExploreButton project="policy" />
     <p>Use all of file {file.toUpperCase()}, even if the timeline is folded. Add a fictional 09:09 refusal. The published rule stays fixed. Which evidence changes the report?</p>
     <div className={styles.choices}>
       <label>Extra response<select value={result} onChange={e => setResult(e.target.value)}>
@@ -122,5 +126,6 @@ export function EvidenceCheck({ file }: { file: FileId }) {
     </div>
     <p>These checks cannot identify which rule version the service used. The trial leaves your report unchanged.</p>
     <SourceTrace project="policy" result={"File " + file.toUpperCase() + " · " + after.checks.length + " observations → " + after.action} />
+    <FeatureExplorer project="policy" />
   </section>;
 }

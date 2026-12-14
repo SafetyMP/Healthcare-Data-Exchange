@@ -1,6 +1,7 @@
 "use client";
 
-import { CasePage, GatewayReference } from "@/components/clinical/pilot-case";
+import { GatewayReference } from "@/components/clinical/gateway-reference";
+import { CasePage } from "@/components/clinical/pilot-case";
 import { IS_DEMO } from "@/lib/demo";
 
 export default function DashboardPage() {

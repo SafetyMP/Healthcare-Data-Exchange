@@ -196,3 +196,24 @@ test("live unavailable, unknown and validation errors remain distinct from polic
   assert.equal(unreachable.status, 0);
   assert.match(unreachable.error, /gateway could not be reached/);
 });
+
+test("capability checks require gateway mode and validate metadata", async () => {
+  const browser = harness();
+  assert.equal((await browser.api.getUSCapability()).ok, false);
+  assert.equal(browser.requests.length, 0);
+  const bodies = [
+    JSON.parse(readFileSync(new URL("../../../fhir/capability/us-cell.json", import.meta.url), "utf8")),
+    { resourceType: "Patient", fhirVersion: "4.0.1" }, null, "<html>wrong route</html>",
+  ];
+  const { api, requests } = harness({ mode: false, fetch: () => response(200, bodies.shift()) });
+  const valid = await api.getUSCapability();
+  assert.equal(valid.data.version, "4.0.1");
+  assert.equal(valid.data.draft, true);
+  for (let n = 0; n < 3; n++) assert.equal((await api.getUSCapability()).ok, false);
+  assert.equal(requests.length, 4);
+  for (const { url, init } of requests) {
+    assert.equal(url, "/api/v1/fhir/metadata");
+    assert.equal(init.cache, "no-store");
+    assert.equal(init.headers.Authorization, undefined);
+  }
+});

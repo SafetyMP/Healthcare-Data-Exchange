@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { CaseEvidence, caseLink, parseCaseRoute, requestedFields, projectPacket, type PacketPlan, type CaseStage } from "./case-evidence";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CredentialProfile } from "@/lib/api";
@@ -170,12 +169,6 @@ function DisclosureCase({ hash }: { hash: string }) {
       </div>
       {route.technical && <CaseEvidence key={scenario.purpose} scenario={scenario} route={route} />}
     </div></div>;
-}
-
-export function GatewayReference() {
-  return <div className={styles.caseBody}><div className={styles.caseHeading}><p className={styles.kicker}>Healthcare Data Exchange / Local gateway</p>
-    <h1>Gateway reference</h1><p>The local gateway verifies a requester’s credential, asks OPA for a decision and projects the returned patient fields. OPAL distributes policy and consent updates separately.</p></div>
-    <p className={styles.localLinks}><Link href="/patients">Open patient access</Link> · <a href="https://github.com/SafetyMP/Healthcare-Data-Exchange#run-the-reference-backend">Backend setup</a> · <a href="https://github.com/SafetyMP/Healthcare-Data-Exchange/blob/main/scripts/demo.sh">Receiving-gateway probe</a></p></div>;
 }
 
 function subscribeToConsent(listener: () => void) {
