@@ -1,8 +1,10 @@
 # Healthcare Data Exchange
 
-**Make consent travel with the record.** A busy exchange counts records sent.
-The study coordinator counts completed roster entries. What is the
-smallest set of details Anna agreed to share that lets the team do its job?
+**Will Anna make the noon review?** A European study needs to check Anna’s
+age. If she misses noon, she waits a month. The desk normally holds her
+record until every team can use it. Two US
+requests cannot clear under this exercise’s rules. Can a different way of
+reviewing requests keep the study moving without sharing more than Anna agreed to?
 
 [**Run the disclosure exercise**](https://safetymp.github.io/Healthcare-Data-Exchange/) · [Replay a withdrawal](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) · [Documentation](docs/README.md)
 
@@ -15,16 +17,23 @@ two offices already have copies.
 
 ## Try the privacy desk case
 
-As exchange director, compare a blanket hold with a review of each request.
-Choose **Leave out Anna’s name**. The US clinician can compare record numbers,
-but still cannot check a list of names. Watch how the number of details
-prepared can go up without another team getting everything it needs.
+At 11:50, choose **Try a checklist** and **Confirm age**. The review finishes
+after noon. Choose **Use the exchange** to try a shorter review, then change
+the arrival time to 11:40. Could a checklist now solve the problem? Set
+**Test exchange time** to 18 minutes and try 11:45. The checklist wins.
+The times are fictional estimates. Test them with staff before investing.
 
-On DX-105, choose **Number and type**. As coordinator, try to confirm age
-before today’s roster review. Return the row to the steward, choose
-**Include birth date** and try again. Withdraw research permission and
-watch the preview and decision clear. In **Technical evidence**, reverse permission
-for a trial and compare the allowed fields with what the director prepared.
+Give the coordinator only **Number and type**, then **Include birth date**.
+A faster process still needs the right information. Try **Leave out Anna’s name**
+for the US clinician. A record number cannot identify Anna on a list of names.
+Withdraw research permission and see why keeping Anna off the study list
+can be the right outcome. In **Technical evidence**, reverse permission for a
+trial and compare the allowed fields with what the director prepared.
+
+In the separate [healthcare-policy case](https://safetymp.github.io/Healthcare-Data-Exchange/#operator),
+compare updating each office separately with publishing a shared rule. Check
+both offices before announcing completion. A shared rule and a change in
+Anna’s own permission need separate checks.
 
 | If you lead… | Try this next |
 | --- | --- |

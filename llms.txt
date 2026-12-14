@@ -4,8 +4,8 @@
 
 ## Business cases
 
-- [Sharing requests](https://safetymp.github.io/Healthcare-Data-Exchange/) compares the tasks three teams can complete, a change of permission and a pilot budget.
-- [Access review](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) checks an earlier release and what two offices reported about existing copies.
+- [Sharing requests](https://safetymp.github.io/Healthcare-Data-Exchange/) compares a blanket hold, a manual checklist and a software review against a noon deadline, a change of permission and a pilot budget.
+- [Access review](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) tests when both offices have adopted a shared rule, then checks earlier access and what happened to existing copies.
 
 ## Technical evidence
 

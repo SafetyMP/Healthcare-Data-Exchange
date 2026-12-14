@@ -2,16 +2,24 @@
 
 ## Compare three requests
 
-[Compare three requests](https://safetymp.github.io/Healthcare-Data-Exchange/). Anna initially agrees to all three uses. Try reviewing each request, then leave her name out of the US clinician’s request. The team can now compare record numbers, but the list of names remains unchecked.
+[Compare three requests](https://safetymp.github.io/Healthcare-Data-Exchange/). The study must confirm Anna’s age by noon. Her permission alone cannot clear both US requests under this exercise’s regional rules. **Hold all three** leaves Anna waiting. **Try a checklist** and **Use the exchange** separate each team’s decision. Both methods apply the same rules.
 
-| Review choice | Details prepared | Tasks with all requested information | What remains open |
+| Request arrives | Checklist, 15 minutes | Exchange, 5 minutes | What changes |
 | --- | --- | --- | --- |
-| Hold everything | 0 | 0 | Every team waits |
-| Check each request | 3 | 1 | Both US requests remain on hold |
-| Leave out Anna’s name | 5 | 1 | Record numbers alone cannot confirm a name |
-| Then withdraw research permission | 2 | 0 | The study also loses the birth date |
+| 11:40 | 11:55 | 11:45 | Both meet the deadline. A checklist may suffice. |
+| 11:50 | 12:05 | 11:55 | Only the exchange meets the deadline. |
+| 11:57 | 12:12 | 12:02 | Neither helps. Ask the study team to request the check earlier. |
 
-These totals assume the study team requested the birth date and you left its row unchanged. Choose **Number and type** on DX-105 to limit the coordinator to matching the record. Changing the US clinician’s request preserves that choice. **Hold all three** resets every row. Open **Technical evidence** to compare a trial on one request without changing the queue.
+These are fictional elapsed times including staff review. Noon itself counts as on time. At 11:45, set **Test exchange time** to 18 minutes. The software review now takes until 12:03. The checklist finishes at noon. Changing the start time, selected method or relevant review duration clears the previous coordinator decision.
+
+| Review choice | Details prepared | What the team can do |
+| --- | --- | --- |
+| Hold all three | 0 | All three teams wait |
+| Checklist or exchange | 3 | The study team can check age. Both US requests remain restricted. |
+| Leave out Anna’s name | 5 | The extra record number and type cannot finish a name check. |
+| Then withdraw research permission | 2 | Research stops. The US clinician still cannot finish the name check. |
+
+These totals assume the study team requested the birth date. Choose **Number and type** on DX-105 to limit the coordinator to matching the record. Changing the US clinician’s request preserves that choice. **Hold all three** resets the proposed details. Open **Technical evidence** to compare a trial on one request without changing the queue.
 
 The single-request exercise starts separately, with research permission withheld. Technical links show the original choice even when the two exercises differ.
 
@@ -19,7 +27,9 @@ The [queue](../web/src/components/clinical/decision-room.tsx) checks each propos
 
 ## Brief the next shift
 
-Open [Access review](https://safetymp.github.io/Healthcare-Data-Exchange/#operator) and try reporting the latest refusal. Reveal the earlier release, then compare files A through D. Only the responses change. A has no evidence, B supports one refusal, C contains unrelated refusals and D warrants an investigation. In **Technical evidence**, try adding a response to C that denies access but returns one field. Matching access takes priority over the denial.
+Open [Access review](https://safetymp.github.io/Healthcare-Data-Exchange/#operator). In the healthcare-policy rehearsal, compare each office’s separate update with publishing one rule. Try announcing completion before checking the offices. West still uses the old version. Under the fictional calendars, waiting until Friday takes four days. With a shared rule, a repeat check can confirm West on Monday. These examples do not measure actual deployment times. Each patient’s choices still require their own evidence.
+
+Follow Anna’s withdrawal and try reporting the latest refusal. Reveal the earlier release, then compare files A through D. Only the responses change. A has no evidence, B supports one refusal, C contains unrelated refusals and D warrants an investigation. In **Technical evidence**, try adding a response to C that denies access but returns one field. Matching access takes priority over the denial.
 
 Open **What about copies already sent?** and choose actions for the service, North and South. Review the corrected instructions at 09:10. Rewind to 09:03 and prepare a new briefing from the evidence available then. Compare the cost of coordinating separate updates with publishing one shared rule. Both options include checks at every receiving system.
 

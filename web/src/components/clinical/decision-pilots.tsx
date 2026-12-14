@@ -19,14 +19,15 @@ export function usePilot() {
 
 const money = (amount: number) => "$" + amount.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-export function Pilot({ values, setValues, method, setMethod, failed, setFailed }: ReturnType<typeof usePilot>) {
+export function Pilot({ values, setValues, method, setMethod, failed, setFailed, lesson }: ReturnType<typeof usePilot> & { lesson: string }) {
   const valid = inputs.every(([id, , min, max]) => values[id] !== "" && Number.isInteger(+values[id]) && +values[id] >= min && +values[id] <= max);
   const hours = +values.volume * 12 * +values.minutes / 60;
   const cents = Math.round(hours * +values.rate * 100);
   const delta = cents / 100 - +values.budget;
   return <details className={styles.followup}>
     <summary>Would a pilot pay for itself?</summary>
-    <p>Test a year of faster reviews against today’s manual process. Time saved frees staff for other work. Cash savings depend on spending less.</p>
+    <p><strong>Anna’s morning · </strong>{lesson}</p>
+    <p>Test a year of faster reviews against today’s manual process. The time a patient waits can differ from staff minutes freed. Enter staff time only. Time saved frees staff for other work. Cash savings depend on spending less.</p>
     <div className={styles.choices}>
       {inputs.map(([id, label, min, max]) => <label key={id}>{label}
         <input type="number" required min={min} max={max} value={values[id]}

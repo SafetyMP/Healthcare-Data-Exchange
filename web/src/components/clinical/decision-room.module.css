@@ -379,3 +379,47 @@
 @media (max-width: 720px) {
   .story { padding-inline: 1rem; }
 }
+
+.desk, .trim { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.desk { padding: 1.3rem 1.6rem .9rem; }
+.desk > div:first-child { max-width: 58ch; }
+.desk p, .trim p, .assumption { font-size: .94rem; color: var(--soft); }
+.desk p { margin-top: .3rem; }
+.desk .choices { margin-top: .3rem; }
+.methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; padding: 0 1.6rem 1.3rem; }
+.methods button { display: grid; gap: .35rem; text-align: left; padding: 1rem; line-height: 1.35; grid-template-rows: auto 1fr auto; }
+.methods button strong { font-size: 1.08rem; }
+.methods button span { font-weight: 450; }
+.methods button b { font-size: .91rem; border-top: 1px solid var(--line); margin-top: .3rem; padding-top: .6rem; font-family: var(--font-geist-mono); }
+.assumption { padding: .75rem 1.6rem; }
+.trim { grid-column: 1 / -1; justify-content: start; }
+.trim p { flex: 1; }
+@media (max-width: 850px) {
+  .desk { align-items: start; flex-flow: column; gap: .65rem; padding: 1rem; }
+  .methods { grid-template-columns: 1fr; gap: .5rem; padding: 0 1rem 1rem; }
+  .methods button { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; padding: .75rem; }
+  .methods button span { order: 3; width: 100%; }
+  .methods button b { font-size: .83rem; border-top: none; margin: 0; padding: 0; }
+  .methods button strong { font-size: 1rem; }
+  .assumption { padding: .75rem 1rem; }
+  .trim { align-items: start; flex-direction: column; gap: .4rem; }
+}
+.paper .intro { grid-template-columns: 1.02fr 1fr; gap: 2rem; align-items: center; padding-block: clamp(1.7rem, 3vw, 3rem); }
+.invitation { display: flex; align-items: center; gap: 1.15rem; font-size: clamp(1rem, 1.35vw, 1.12rem); color: var(--soft); }
+.invitation strong { display: block; color: var(--ink); }
+.clock { width: clamp(80px, 8vw, 100px); flex: none; color: var(--accent); }
+.assumption { display: flex; gap: .25rem 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.assumption label { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-weight: 650; }
+.assumption select { color: var(--ink); padding: .55rem; background: #f8f3ff; border: 1px solid var(--soft); border-radius: .45rem; min-height: 44px; font-size: 1rem; }
+@media (max-width: 920px) {
+  .paper .intro { padding-block: 1.1rem; }
+  .invitation { margin-top: .75rem; gap: .75rem; align-items: start; }
+  .clock { width: 64px; }
+}
+@media (max-width: 540px) {
+  .desk .choices { gap: .35rem; }
+  .desk button { padding-inline: .47rem; }
+  .clock { width: 52px; }
+  .invitation { display: block; }
+  .clock { float: right; margin: 0 0 .25rem .7rem; }
+}
