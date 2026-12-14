@@ -26,3 +26,51 @@ test.describe("CHEX web smoke @smoke", () => {
     }
   });
 });
+
+if (process.env.NEXT_PUBLIC_DEMO_MODE !== "true") {
+  for (const width of [360, 1280]) {
+    test("gateway checks and task maturity are discoverable at " + width + " @smoke", async ({ page }) => {
+      await page.setViewportSize({ width, height: 840 });
+      const calls: string[] = [];
+      await page.route("**/api/**", async route => {
+        const path = new URL(route.request().url()).pathname;
+        calls.push(route.request().method() + " " + path);
+        if (path === "/api/health") return route.fulfill({ json: { status: "ok", service: "gateway" } });
+        if (path === "/api/v1/fhir/metadata" && calls.length === 2) {
+          return route.fulfill({ json: { resourceType: "CapabilityStatement", fhirVersion: "4.0.1", status: "draft" } });
+        }
+        return route.fulfill({ status: 503, body: "unavailable" });
+      });
+      await page.goto("./");
+      const checks = page.getByRole("region", { name: "Read-only service checks" });
+      await expect(checks.getByText("Not checked")).toHaveCount(2);
+      expect(calls).toEqual([]);
+      await checks.getByRole("button", { name: "Check gateway health" }).press("Enter");
+      await expect(checks).toContainText("Gateway responded · HTTP 200");
+      const metadata = checks.getByRole("button", { name: "Read US FHIR metadata" });
+      await metadata.click();
+      await expect(checks).toContainText("FHIR 4.0.1 · Draft or experimental");
+      await metadata.click();
+      await expect(checks).toContainText("HTTP 503");
+      await expect(checks).not.toContainText("FHIR 4.0.1");
+      expect(calls).toEqual(["GET /api/health", "GET /api/v1/fhir/metadata", "GET /api/v1/fhir/metadata"]);
+      await expect(page.getByText("Partial FHIR coverage")).toBeVisible();
+      const nav = page.getByRole("navigation", { name: "Gateway tasks" });
+      await expect(nav).toContainText("Admin write");
+      await expect(nav).toContainText("Fixed-output stub");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      for (const [label, heading] of [
+        ["Resolve an identifier", "Identity matching"], ["Open patient access", "Patient access"],
+        ["Manage consent", "Consent management"], ["Inspect AI oversight", "AI oversight"],
+        ["Review activity limits", "Activity"],
+      ]) {
+        await nav.getByRole("link", { name: label }).click();
+        await expect(page.getByRole("heading", { name: heading, level: 1 })).toBeVisible();
+        if (heading === "Consent management") await expect(page.getByLabel("Administrator token")).toBeVisible();
+        await page.goBack();
+        await expect(nav).toBeVisible();
+      }
+      expect(calls).toHaveLength(3);
+    });
+  }
+}

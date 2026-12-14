@@ -75,7 +75,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<ApiResult<T
 
 export async function getHealth() {
   if (IS_DEMO) return { ok: true, data: { status: "simulation" }, status: 200 } as const;
-  return request<{ status?: string }>("/health");
+  return request<{ status?: string }>("/health", { cache: "no-store" });
+}
+
+export async function getUSCapability(): Promise<ApiResult<{ version: string; draft: boolean }>> {
+  if (IS_DEMO) return { ok: false, status: 0, error: "Gateway mode required." };
+  const result = await request<Record<string, unknown>>("/v1/fhir/metadata", { cache: "no-store" });
+  if (!result.ok) return result;
+  const body = result.data;
+  if (body?.resourceType !== "CapabilityStatement" || typeof body.fhirVersion !== "string" ||
+      !/^\d+\.\d+\.\d+$/.test(body.fhirVersion)) {
+    return { ok: false, status: result.status, error: "Unexpected capability statement." };
+  }
+  return { ok: true, status: result.status, data: {
+    version: body.fhirVersion, draft: body.status === "draft" || body.experimental === true,
+  } };
 }
 
 export async function getPatient(id: string, params: { purpose: string }, authorization: string) {

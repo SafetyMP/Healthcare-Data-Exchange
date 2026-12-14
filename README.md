@@ -73,8 +73,18 @@ the stack, exercise a read and withdrawal, then stop the services.
 ```
 
 These scenarios reset synthetic erasure markers. Teardown retains data volumes.
-For the gateway UI, start the stack and run `npm ci` and `npm run dev` from `web/` with `NEXT_PUBLIC_DEMO_MODE` unset. See [local setup](docs/operations/backend.md) for the gateway-backed UI and
-additional checks. This reference stack has no clinical or compliance certification.
+For the [gateway workspace](web/src/components/clinical/gateway-reference.tsx), start
+the stack and run `npm ci` and `npm run dev` from `web/` with `NEXT_PUBLIC_DEMO_MODE`
+unset. Open `http://localhost:3100/` to check gateway health and read US FHIR
+metadata on demand. A successful check does not establish downstream availability.
+Follow identity → patient access → consent → repeat the read. The consent write
+requires an admin token. Activity explains where to inspect server records.
+
+The US capability statement is a draft. The Patient subset has working examples,
+while Consent and Observation have partial coverage. Tenant erasure and audit
+review remain outside this UI. See [local setup](docs/operations/backend.md)
+and [workspace tests](web/tests/e2e/smoke.spec.ts). This reference stack has
+no clinical or compliance certification.
 
 ## Run the browser demo locally
 
